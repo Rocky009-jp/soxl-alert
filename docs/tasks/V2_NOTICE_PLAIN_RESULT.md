@@ -181,3 +181,93 @@ HALT（今朝は判定できなかった）と ERROR は同じ見出し `今朝�
 ## 11. 付属
 
 `/mnt/project-files/implementation/notice_plain_20261215/`：この文書、各 Python の全件ログ、欠陥注入のスクリプトと結果、次段階シミュレーションの出力。
+
+
+## 12. レビュー N-01 の修正（2026-12-15、Rocky「推奨どおり修正して」22:41Z）
+
+依頼書 `docs/tasks/V2_NOTICE_PLAIN_N01_FIX_REQUEST.md`（ブランチ `docs/v2-notice-plain-impl-review-20261215`、09ea99a）、レビュー記録 `docs/reviews/V2_NOTICE_PLAIN_IMPL_REVIEW_20261215.md`（a3d898d）。起点は `82f2b02977f0de7e440489aadc265f1f799d0e44`（同じブランチの上にコミットを足した。履歴は書き換えていない）。範囲は N-01 と、任意の P-04 の試験だけ。P-01・P-02・P-03・P-05 とほかの文面、公開 main・非公開リポジトリ・Actions・Discord・`V2_CODE_SHA` には触れていない。
+
+### 12.1 版
+
+| 項目 | 値 |
+|---|---|
+| 修正（実行時のコード、`v2_core/display.py` の1か所） | `902a09c` |
+| 試験の追加・期待の更新 | `cc1d4643b2b2ccf785ee286f41df3d1ee0ccce42` |
+| 試験対象（コード・試験の最終） | `cc1d4643b2b2ccf785ee286f41df3d1ee0ccce42` |
+| 最終（この追記のコミット） | 試験対象の次の1コミット（差分はこの文書だけ） |
+
+### 12.2 修正
+
+詳細の「合図の準備」の1行（`_day_detail`）を、Dの判定に使った値と、Dの反映後の状態の両方を名前をつけて並べる形にした。本文の最後の行（`_ready_line(result.next_state)`）は変えていない（依頼書 §3.1 のまま、Dの反映後）。
+
+- F&G の記録がある日：`・合図の準備（Dの判定に使った値）：<前>、F&G 30以上の連続：<前の日数>日 → Dの反映後：<後>、<後の日数>日`。前は `effective_armed`・`effective_streak`、後は `next_state.armed`・`next_state.streak`。
+- F&G 未記録の日（`next_state` が無い）：`・合図の準備（Dの判定に使った値）：<前>、F&G 30以上の連続：<前の日数>日`。後は出さない。
+- 核の `ErrorResult` の詳細は変えていない。
+
+例（`ready_one_day`：F&G 31、前の状態 準備なし・連続0）：本文「…また出せる状態に戻ります（今は1日／3日）。」、詳細「・合図の準備（Dの判定に使った値）：確認済みでない（消費済み）、F&G 30以上の連続：0日 → Dの反映後：確認済みでない（消費済み）、1日」。
+
+### 12.3 試験
+
+新規 6 件（`tests/v2_notice/test_notice_01_texts.py` の `ReadyLines`）と、P-04 の追加（既存の `EndToEnd` の欠測の朝の試験に断言を足した）。
+
+| 試験 | 内容 |
+|---|---|
+| `test_one_day_of_30_or_more_counts_up_in_the_state_after_the_day` | `ready_one_day` の前・後の行が上の例どおり |
+| `test_the_third_day_makes_it_ready_after_the_day` | `ready_after_third_day`：後が `できている（確認済み）、3日` |
+| `test_the_before_and_after_come_from_the_judgment_and_the_state_after_the_day` | 記録のある全場面で、前＝`effective_*`、後＝`next_state` から作った文字列と一致（書き込んだ数ではない） |
+| `test_the_body_and_the_after_value_of_the_detail_agree_on_every_day_with_a_record` | 本文の `今は n日／3日`・`出せる状態です`・`不明です` と、詳細の後の値が一致（6場面以上で実際に確かめる） |
+| `test_a_morning_without_the_f_and_g_has_no_state_after_the_day` | F&G 未記録の全場面で `Dの反映後` が無い |
+| `test_a_reference_day_says_reference_in_the_detail_and_never_that_it_holds`（P-04 R06） | 参考・未確認のルールは `参考・未確認` と書かれ `成立` と書かれない |
+| `EndToEnd.test_a_morning_with_a_gap_has_the_gap_lines_above_the_separator` に断言を追加（P-04 R11） | `記録の無いセッション: <日付>` が区切り線より上にある |
+
+直した既存の試験（期待の文面が変わったもの。判定・保存・送信の試験は直していない）：
+
+| 試験 | 理由 |
+|---|---|
+| `tests/v2_notice/test_notice_01_texts.py` の `Detail.test_the_detail_of_a_day_without_a_signal` | 詳細の行頭が `・合図の準備（Dの判定に使った値）：` に変わった |
+| 同 `Detail.test_the_detail_names_the_rules_in_plain_words` | 同じ行に `→ Dの反映後：…` が付いた |
+| `tests/v2_notice/expected_texts.json`（`RealDays.test_the_new_texts`） | N-05 の3つの朝の詳細の行（§12.6） |
+
+### 12.4 全件試験（試験対象 cc1d464）
+
+| Python | 件数 | 失敗 |
+|---|---|---|
+| 3.10.20 | 3,015 | 0 |
+| 3.11.18 | 3,015 | 0 |
+| 3.12.3 | 3,015 | 0 |
+| 3.13.18 | 3,015 | 0 |
+
+3,015＝前回 3,009＋新規 6。`v2_persistence_local` の skip 4 は基準と同じ。次段階のシミュレーション（`n01/next_stage_sim_out.txt`）：END だけ固定すると連鎖の試験が2件落ち、END を固定して次の開いた範囲を足すと通る（前回と同じ挙動）。範囲試験 `test_notice_02_scope` は変更なしで通る（変えたファイルは既存の許可の中）。
+
+### 12.5 欠陥注入（10件、すべて検出）
+
+試験対象の木のコピー（.git なし）に1か所ずつ欠陥を入れ、素早い試験（`v2_notice` の文面試験、`v2_core`、`v2_daily_run` 01〜07、`v2_notify` 02〜04、`v2_ratio` の文面試験）が落ちるかを見た。スクリプトと結果：`n01/mutate_n01.py`、`n01/mutation_results.json`。
+
+| ID | 欠陥 | 結果 |
+|---|---|---|
+| N01 | 詳細の前と後を入れ替える | 検出 |
+| N02 | 後を `effective_*`（前の値）から作る | 検出 |
+| N03 | 本文を前の状態から作る（レビューの R02） | 検出 |
+| N04 | F&G 未記録の日に後を出す | 検出 |
+| N05 | 後に「Dの反映後」の名前をつけない | 検出 |
+| N06 | 前に「Dの判定に使った値」の名前をつけない | 検出 |
+| N07 | 後の日数を 0 と書き込む | 検出 |
+| N08 | 参考・未確認のルールを「成立」と書く（レビューの R06） | 検出 |
+| N09 | 欠測の注記からセッションの一覧を消す（レビューの R11） | 検出 |
+| N10 | 準備が「不明」の日だけ後を出さない | 検出 |
+
+### 12.6 N-05 の3つの朝：新しい詳細の「合図の準備」の行
+
+- (a) D=2026-12-14：`・合図の準備（Dの判定に使った値）：確認済みでない（消費済み）、F&G 30以上の連続：0日 → Dの反映後：確認済みでない（消費済み）、0日`
+- (b) D=2026-11-19：`・合図の準備（Dの判定に使った値）：できている（確認済み）、F&G 30以上の連続：0日 → Dの反映後：確認済みでない（消費済み）、0日`
+- (c) F&G 未記録の朝（合成）：`・合図の準備（Dの判定に使った値）：できている（確認済み）、F&G 30以上の連続：0日`
+
+3つの朝の全文は `tests/v2_notice/expected_texts.json`（試験で固定）。本文は変わっていない（(a) の最後の行は「…（今は0日／3日）。」。(b) と (c) の本文には準備の行がない）。
+
+### 12.7 未実施
+
+実 Windows、実送信、`V2_CODE_SHA` の切替（受領後に運用スレッドが JST 9:00 より後に）。P-01・P-02・P-03・P-05 は入れていない。
+
+### 12.8 付属
+
+`/mnt/project-files/implementation/notice_plain_20261215/n01/`：全件ログ（4版）、欠陥注入のスクリプトと結果、次段階シミュレーションの出力、この文書の写し。
