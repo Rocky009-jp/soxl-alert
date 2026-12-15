@@ -451,7 +451,7 @@ class Detail(unittest.TestCase):
         self.assertEqual(below(text)[0], "詳細（記録用） 対象D=2026-01-09（米国セッション）")
         self.assertEqual(below(text)[1], "・F&G 40（1/10 10:00 記録）".replace("10:00", "10:00"))
         self.assertTrue(below(text)[2].startswith("・極端恐怖：不成立（"))
-        self.assertTrue(below(text)[3].startswith("・合図の準備：できている（確認済み）、F&G 30以上の連続："))
+        self.assertTrue(below(text)[3].startswith("・合図の準備（Dの判定に使った値）：できている（確認済み）、F&G 30以上の連続："))
         self.assertTrue(below(text)[4].startswith("・P20の原価目安 b*=40.00（SOXL終値 48.00÷1.2"))
         self.assertEqual(below(text)[-1], "・株数・金額・売却の推奨・注文方式は出しません")
 
@@ -484,13 +484,81 @@ class Detail(unittest.TestCase):
         self.assertIn("極端恐怖：不成立（F&Gは25未満、合図の準備は消費済み）", text)
         self.assertIn("通常買い：不成立（F&Gは25〜29の帯の外）", text)
         self.assertIn("トレンド参加：不成立（F&Gは30未満）", text)
-        self.assertIn("・合図の準備：確認済みでない（消費済み）、F&G 30以上の連続：0日", text)
+        self.assertIn("・合図の準備（Dの判定に使った値）：確認済みでない（消費済み）、F&G 30以上の連続：0日"
+                      " → Dの反映後：確認済みでない（消費済み）、0日", text)
 
     def test_the_break_of_the_record_is_in_the_detail(self):
         result = RESULTS["no_signal"]
         broken = dataclasses.replace(result, gap=True)
         self.assertIn("・前日までの記録が途切れたため、合図の準備を不明、連続を0日にしました（F&Gが0という意味ではありません）",
                       below(notice_of(broken)))
+
+
+class ReadyLines(unittest.TestCase):
+    """Review N-01: the body tells the state after D, so the detail names both the value that D was judged with and the
+    state after D; the two never read as one."""
+    AFTER = " → Dの反映後："
+    STATE = {"ready": "できている（確認済み）", "used": "確認済みでない（消費済み）", "unknown": "不明"}
+
+    def ready(self, name):
+        found = [t for t in below(notice_of(RESULTS[name])) if t.startswith("・合図の準備")]
+        self.assertEqual(len(found), 1, name)
+        return found[0]
+
+    def test_one_day_of_30_or_more_counts_up_in_the_state_after_the_day(self):
+        self.assertEqual(self.ready("ready_one_day"),
+                         "・合図の準備（Dの判定に使った値）：確認済みでない（消費済み）、F&G 30以上の連続：0日"
+                         " → Dの反映後：確認済みでない（消費済み）、1日")
+
+    def test_the_third_day_makes_it_ready_after_the_day(self):
+        self.assertEqual(self.ready("ready_after_third_day"),
+                         "・合図の準備（Dの判定に使った値）：確認済みでない（消費済み）、F&G 30以上の連続：2日"
+                         " → Dの反映後：できている（確認済み）、3日")
+
+    def test_the_before_and_after_come_from_the_judgment_and_the_state_after_the_day(self):
+        for name, result in RESULTS.items():
+            if isinstance(result, display.ErrorResult) or result.decision is None:
+                continue
+            before = {Tri.TRUE: self.STATE["ready"], Tri.FALSE: self.STATE["used"], Tri.UNKNOWN: self.STATE["unknown"]}
+            want = "・合図の準備（Dの判定に使った値）：%s、F&G 30以上の連続：%d日%s%s、%d日" % (
+                before[result.effective_armed], result.effective_streak, self.AFTER,
+                before[result.next_state.armed], result.next_state.streak)
+            self.assertEqual(self.ready(name), want, name)
+
+    def test_the_body_and_the_after_value_of_the_detail_agree_on_every_day_with_a_record(self):
+        seen = 0
+        for name, result in RESULTS.items():
+            if isinstance(result, display.ErrorResult) or result.decision is None:
+                continue
+            text = notice_of(result)
+            top, ready = "\n".join(above(text)), self.ready(name)
+            after = ready.split(self.AFTER)[1]
+            counted = re.search(r"今は(\d+)日／3日", top)
+            if counted:
+                seen += 1
+                self.assertEqual(after.split("、")[0], self.STATE["used"], name)
+                self.assertEqual(after.split("、")[1], counted.group(1) + "日", name)
+            if "合図は出せる状態です。" in top:
+                seen += 1
+                self.assertTrue(after.startswith(self.STATE["ready"]), name)
+            if "出せる状態かは不明です" in top:
+                seen += 1
+                self.assertTrue(after.startswith(self.STATE["unknown"]), name)
+        self.assertGreaterEqual(seen, 6)
+
+    def test_a_morning_without_the_f_and_g_has_no_state_after_the_day(self):
+        for name in NO_FG_NAMES:
+            ready = self.ready(name)
+            self.assertNotIn("Dの反映後", ready, name)
+            self.assertTrue(ready.startswith("・合図の準備（Dの判定に使った値）："), name)
+        self.assertNotIn("Dの反映後", "\n".join(below(notice_of(RESULTS["waiting_fg_trend"]))))
+
+    def test_a_reference_day_says_reference_in_the_detail_and_never_that_it_holds(self):
+        # review P-04 (R06): an unconfirmed rule is written as 参考・未確認, never as 成立
+        bottom = below(notice_of(RESULTS["exfear_unconfirmed"]))[2]
+        self.assertIn("極端恐怖：参考・未確認（", bottom)
+        self.assertNotIn("極端恐怖：成立", bottom)
+        self.assertIn("極端恐怖：成立（利用可能資金の100%）", below(notice_of(RESULTS["exfear_confirmed"]))[2])
 
 
 class RealDays(unittest.TestCase):
@@ -620,6 +688,11 @@ class EndToEnd(H.Case):
         self.job(now)
         lines = self.last_text().splitlines()
         self.assertIn("【今回の追いつきで見つかった欠測】", lines[:lines.index(SEP)])
+        # review P-04 (R11): the sessions without a record are named, above the separator
+        skipped = [x for c in reference.consumed if c.gap for x in c.skipped_sessions]
+        self.assertTrue(skipped)
+        for date in skipped:
+            self.assertTrue(any("記録の無いセッション" in t and date in t for t in lines[:lines.index(SEP)]), date)
         self.assertEqual(self.last_text(), H.morning_text(reference))
         for word in INTERNAL:
             self.assertNotIn(word, "\n".join(lines[:lines.index(SEP)]), word)
