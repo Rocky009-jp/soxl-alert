@@ -222,7 +222,7 @@ class Chain(Base):
 class TestFiles(Base):
     """NOTICE-08: what the new tests may do: read Git and the sources, never the clock, a socket, a process or a write."""
 
-    ALLOWED_IMPORTS = {"ast", "dataclasses", "datetime", "json", "os", "sys", "unittest", "ratio_cases", "notice_cases", "s4b_helpers",
+    ALLOWED_IMPORTS = {"ast", "dataclasses", "datetime", "hashlib", "json", "os", "sys", "unittest", "ratio_cases", "notice_cases", "s4b_helpers",
                        "v2_helpers", "v2_daily_run", "v2_daily_run.run", "v2_notify", "sc_helpers", "v2_core", "v2_core.display",
                        "v2_core.engine", "v2_core.state", "v2_core.tri", "v2_run.web", "re"}
     FORBIDDEN_ATTRS = {"getenv", "putenv", "environ", "urandom", "sleep", "system", "popen", "urlopen", "connect",
