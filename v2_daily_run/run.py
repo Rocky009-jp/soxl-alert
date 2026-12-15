@@ -13,7 +13,7 @@ the report is built outside it. Any other exception is a program error and passe
 a clock, an environment variable, a file or the network, retries a save, unlocks, migrates or adopts."""
 import datetime
 
-from v2_core.display import ratio_headline, render_message
+from v2_core.display import plain_notice, ratio_headline, render_message
 from v2_core.errors import CoreError
 from v2_core.sessions import SessionList
 from v2_history_ops import ALREADY_APPLIED, NO_COMMIT, PREPARED, prepare_history_day, read_effective
@@ -155,6 +155,18 @@ def _gap_lines(consumed):
     return lines
 
 
+def _plain_gap_lines(consumed):
+    """The same finding as _gap_lines for the notice a person reads (no internal word)."""
+    lines = []
+    for day in consumed:
+        if day.gap:
+            lines.append("・%s を処理しました。直前までのF&Gの記録が途切れていました（記録の無いセッション: %s）。"
+                         % (day.d, _days(day.skipped_sessions)))
+    if lines:
+        lines.insert(0, "【今回の追いつきで見つかった欠測】")
+    return tuple(lines)
+
+
 def _notice(outcome, target_d, consumed, code, field, detail):
     label = "未確定のセッションがあります" if outcome == STALE else "実行を止めました"
     lines = ["【SOXL日次・ローカルプレビュー（実送信なし）】 対象D=%s ／%s" % (target_d, label),
@@ -172,8 +184,9 @@ def _report(target_d, run, stop):
     if stop is None:
         lines = _gap_lines(run.consumed)
         message = "\n".join(lines + [render_message(run.core_result)])
+        plain = plain_notice(run.core_result)._replace(notes=_plain_gap_lines(run.consumed))
         return RunReport(DONE, target_d, run.consumed, run.target_status, message, history_digest=digest,
-                         headline=ratio_headline(run.core_result))
+                         headline=ratio_headline(run.core_result), plain=plain)
     outcome, code, field, rule, detail = stop
     return RunReport(outcome, target_d, run.consumed, run.target_status,
                      _notice(outcome, target_d, run.consumed, code, field, detail), code, field, rule, detail,

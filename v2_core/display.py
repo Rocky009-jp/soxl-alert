@@ -5,7 +5,9 @@ the invested ratio in one line under the run-class line (ratio_line) and as a pa
 (ratio_headline); both come from rule.ratio of the judgment and are ratios only. No shares, amounts, sale floor, order
 method or sale recommendation is produced, and the user's own P20 / first-entry / re-entry status is never asserted.
 """
-from decimal import ROUND_FLOOR, Decimal
+import datetime
+from decimal import ROUND_FLOOR, ROUND_HALF_UP, Decimal
+from typing import NamedTuple
 
 from .engine import DayResult, ErrorResult, RuleStatus, RunClass
 from .errors import InputError
@@ -74,6 +76,71 @@ ERROR_HINT = {
 }
 FORBIDDEN_HINT = "株数・金額は出しません。売却推奨・注文方式は出しません。"
 RATIO_SIGNAL_CLASSES = (RunClass.CONDITION_MET, RunClass.REFERENCE_UNCONFIRMED)
+
+SEPARATOR = "────────"                       # between what to do (above) and the record (below) in a notice
+WEEKDAYS = "月火水木金土日"
+JST = datetime.timezone(datetime.timedelta(hours=9))
+TODAY_MARK = "▶ **今日すること："            # the line that is emphasised: bold, right under the heading
+# The plain words of the codes (the part of a notice that is read first never shows a code, except one that is unknown).
+CODE_PLAIN = {
+    "intermediate_session_unprocessed": "このDより前のセッションが、先に処理されていません",
+    "target_mismatch": "F&Gの記録の対象日が、処理する日と合いません",
+    "target_unconfirmed": "対象のセッションの値がまだ確定していません",
+    "target_not_in_sessions": "対象の日が取引日の一覧にありません",
+    "next_session_missing": "次の取引日が一覧にありません",
+    "previous_session_missing": "前の取引日が一覧にありません",
+    "session_series_mismatch": "価格データの日付の並びが、取引日の一覧と合いません",
+    "decision_conflict": "同じ日のF&Gの記録が重なり、内容が食い違っています",
+    "decision_conflict_with_applied": "処理済みのF&Gの記録と、内容が食い違っています",
+    "record_id_conflict": "同じ記録番号で内容が食い違っています",
+    "input_market_fetch_failed": "価格データを取得できませんでした",
+    "input_market_unavailable": "価格データを取得できませんでした",
+    "input_market_rows_missing": "最新の価格データの行が見つかりませんでした",
+    "input_market_response_invalid": "価格データの形式が想定と違いました",
+    "input_market_value_invalid": "価格データに使えない値がありました",
+    "input_market_history_short": "価格データの履歴が足りません",
+    "input_market_pin_failed": "価格データの版の確認ができませんでした",
+    "input_market_pin_invalid": "価格データの版の確認ができませんでした",
+    "input_ledger_missing": "F&Gの記録（台帳）が見つかりませんでした",
+    "input_ledger_unreadable": "F&Gの記録（台帳）を読めませんでした",
+    "input_ledger_header_invalid": "F&Gの記録（台帳）の形式が想定と違いました",
+    "input_ledger_row_invalid": "F&Gの記録（台帳）に読めない行がありました",
+    "input_ledger_observation_after_now": "F&Gの記録の時刻が、実行の時刻より後になっています",
+    "input_calendar_ended": "取引日カレンダーの範囲を過ぎています",
+    "input_calendar_not_covered": "取引日カレンダーの範囲に入っていません",
+    "input_calendar_data_mismatch": "取引日カレンダーと価格データが合いません",
+    "input_git_failed": "保存先（git）の操作に失敗しました",
+    "run_session_unconfirmed": "対象のセッションの価格がまだ確定していません",
+    "run_target_before_head": "対象の日が、記録の開始より前です",
+    "run_no_closed_session": "終了したセッションがまだありません",
+    "run_publish_uncertain": "最後の日の保存が済んだかを確認できません",
+    "run_publish_not_published": "最後の日の保存が済んでいません",
+    "run_publish_conflict": "最後の日の保存が、別の記録とぶつかりました",
+    "store_busy": "別の実行が保存先を使っていました",
+    "publication_stale": "保存先が先に更新されていて、保存できませんでした",
+    "target_not_after_boundary": "対象の日は記録の開始境界の日で、まだ判定の対象ではありません",
+    "soxl_price_definition_unknown": "SOXLの価格の定義が想定と違います",
+    "price_definition_unknown": "価格の定義が想定と違います",
+    "run_args_invalid": "朝の実行に渡した値に誤りがありました（プログラムの誤りです）",
+    "unexpected_error": "想定外のエラーが起きました",
+    "unknown_error": "原因を特定できないエラーが起きました",
+}
+PLAIN_WHY = {
+    "armed_confirmed_false": "合図の準備は消費済み",
+    "armed_confirmed_true": "合図の準備はできている",
+    "armed_unknown": "合図の準備は、記録の途切れで不明",
+    "market_side_not_met": "市場側の条件（SOXX・RSIなど）が揃っていない",
+    "market_side_met": "市場側の条件は揃っている",
+    "not_a_rise_prev_normal_raw": "前のセッションも条件が揃っていて、最初の日ではない",
+    "rise_confirmed": "前のセッションは条件が揃っておらず、最初の日",
+    "prev_normal_raw_unknown": "前のセッションの状態は不明",
+    "fg_below_25": "F&Gは25未満",
+    "fg_not_below_25": "F&Gは25以上",
+    "fg_in_25_30": "F&Gは25〜29",
+    "fg_not_in_25_30": "F&Gは25〜29の帯の外",
+    "fg_at_least_30": "F&Gは30以上",
+    "fg_below_30": "F&Gは30未満",
+}
 
 
 def bstar(d_close, definition):
@@ -202,6 +269,245 @@ def _profile_lines(result):
     lines.append("  P20保有があり本人にP20が成立し得る場合は、売却側の手元確認が先です（同日の売買両建ての推奨ではありません）。")
     lines.append("  手元確認: 保有株数／全売却歴／利用可能USD／未約定注文")
     return lines
+
+
+class PlainNotice(NamedTuple):
+    """The parts of a notice that a person reads (made by plain_notice, carried by RunReport.plain): the heading (one line,
+    the line a phone shows), the body (what to do today and why, down to the separator), the notes (lines that appear only
+    on some mornings, put between the body and the separator) and the detail (for the record, below the separator).
+    Every part is plain text; no part holds a line break inside a line."""
+    heading: str
+    body: tuple
+    notes: tuple
+    detail: tuple
+
+
+def date_label(d):
+    """'M/D(曜)' of an ISO date text (the US session date), or None when d is not such a date."""
+    ok = isinstance(d, str) and len(d) == 10 and d.isascii() and d[4] == "-" and d[7] == "-"
+    if not ok:
+        return None
+    try:
+        day = datetime.date.fromisoformat(d)
+    except ValueError:
+        return None
+    return "%d/%d(%s)" % (day.month, day.day, WEEKDAYS[day.weekday()])
+
+
+def plain_code(code):
+    """The plain words of a fixed code, or None when the code is not known."""
+    return CODE_PLAIN.get(code)
+
+
+def code_reason_line(code):
+    """The reason line of a morning that gave no judgment: the plain words of the code, or the code itself when unknown."""
+    words = plain_code(code)
+    head = "理由：%s。" % words if words else "理由コード：%s。" % code
+    return head + "前日の値や古い日付で補っていません。"
+
+
+def _fg(value):
+    return "%g" % value
+
+
+def _today(text, tail=""):
+    return TODAY_MARK + text + "**" + tail
+
+
+def _signal_rule(result):
+    """The rule of a day with a signal: the first MET one (CONDITION_MET) or the first UNCONFIRMED one."""
+    want = RuleStatus.MET if result.run_class is RunClass.CONDITION_MET else RuleStatus.UNCONFIRMED
+    for rule in result.rules.values():
+        if rule.status is want and type(rule.ratio) is int:
+            return rule
+    return None
+
+
+def _ready_line(state):
+    """One line on whether the signals of the extreme fear / normal buy can be given now, after D was applied."""
+    if state.armed is Tri.TRUE:
+        return "極端恐怖・通常買いの合図は出せる状態です。"
+    if state.armed is Tri.UNKNOWN:
+        return "記録の途切れのため、合図が出せる状態かは不明です。"
+    return "極端恐怖・通常買いの合図は、F&Gが30以上の日が3日続くとまた出せる状態に戻ります（今は%d日／3日）。" % state.streak
+
+
+def _signal_parts(result, rule):
+    fg, ratio = _fg(result.decision.value), rule.ratio
+    if result.run_class is RunClass.CONDITION_MET:
+        if rule.name == "TREND":
+            heading = "買い合図あり：利用可能資金の%d%%（条件つき）" % ratio
+            today = _today("今夜の寄付きで購入する場合、利用可能資金の%d%%が目安です。0株のとき、または全売却から3セッション以上空けた"
+                           "再参加のときだけです（手元で確かめてください）。" % ratio)
+            check = "手元で確かめること：保有株数／全売却歴／利用可能USD／未約定の注文"
+            reason = "理由：F&G %s は30以上で、SOXXが200日平均より上、RSIが55を上抜けました。" % fg
+        else:
+            heading = "買い合図あり：利用可能資金の%d%%" % ratio
+            today = _today("今夜の寄付きで購入する場合、利用可能資金の%d%%が目安です（比率だけ。株数・金額は手元で）。" % ratio)
+            check = "手元で確かめること：保有株数／利用可能USD／未約定の注文"
+            if rule.name == "EXFEAR":
+                reason = "理由：F&G %s で極端恐怖の帯（25未満）に入り、極端恐怖の合図が出せる状態でした。" % fg
+            else:
+                reason = "理由：F&G %s が通常買いの帯（25〜29）に入り、市場側の条件が揃った最初の日で、合図が出せる状態でした。" % fg
+        return heading, (today, check, reason)
+    heading = "買い合図の可能性あり（参考・未確認）：目安 利用可能資金の%d%%" % ratio
+    today = _today("合図の前提が確認できていません。購入するかは手元で判断してください。", "（目安は利用可能資金の%d%%）" % ratio)
+    if rule.name == "EXFEAR":
+        reason = "理由：F&G %s は極端恐怖の帯ですが、記録の途切れのため、合図が出せる状態だったかを確認できません。" % fg
+    elif rule.name == "NORMAL":
+        reason = ("理由：F&G %s は通常買いの帯で、市場側の条件は揃っていますが、記録の途切れのため、"
+                  "合図が出せる状態だったかを確認できません。" % fg)
+    else:
+        reason = "理由：F&G %s で条件に当たりますが、前提の一部を確認できません。" % fg
+    return heading, (today, reason)
+
+
+def _no_signal_reason(result):
+    """The one reason line of a day without a signal: the rule of the band that the F&G is in."""
+    fg = _fg(result.decision.value)
+    ex, nm, tr = (result.rules[k] for k in ("EXFEAR", "NORMAL", "TREND"))
+    if "fg_below_25" in ex.reasons:
+        if "armed_unknown" in ex.reasons:
+            return "理由：記録の途切れのため、極端恐怖の合図が出せる状態か確認できません。"
+        return ("理由：F&G %s は極端恐怖の帯（25未満）ですが、前にF&Gが25未満になってから、F&Gが30以上の日がまだ3日続いていない"
+                "ため、極端恐怖の合図は出ません。" % fg)
+    if "fg_in_25_30" in nm.reasons:
+        if "market_side_not_met" in nm.reasons:
+            return "理由：F&G %s は通常買いの帯（25〜29）ですが、市場側の条件（SOXX・RSIなど）が揃っていません。" % fg
+        if "not_a_rise_prev_normal_raw" in nm.reasons:
+            return "理由：通常買いの条件は前のセッションから続いており、合図は条件が揃った最初の日だけです。"
+        if "armed_confirmed_false" in nm.reasons:
+            return ("理由：市場側の条件は揃っていますが、F&Gが30以上の日がまだ3日続いていないため、通常買いの合図は出ません。")
+        return "理由：F&G %s は通常買いの帯（25〜29）ですが、合図の条件が揃いませんでした。" % fg
+    if "fg_at_least_30" in tr.reasons:
+        return ("理由：F&G %s は30以上ですが、トレンド参加の条件（SOXXが200日平均より上で、RSIが55を上抜けた日）に当たりません。" % fg)
+    return "理由：合図の条件が揃いませんでした。"
+
+
+def _branch_rows(result):
+    """The table of a morning without the F&G: one row per band, from the judgment of each rule (never written in)."""
+    ex, nm, tr = (result.rules[k] for k in ("EXFEAR", "NORMAL", "TREND"))
+
+    def pending(rule, tail=""):
+        mark = "（参考・未確認）" if rule.may_be_unconfirmed else ""
+        return "買い合図が出ます：利用可能資金の%d%%%s%s" % (rule.ratio, tail, mark)
+
+    rows = []
+    if ex.status is RuleStatus.PENDING_FG:
+        rows.append("・25未満 → " + pending(ex))
+    else:
+        rows.append("・25未満 → 買い合図なし（極端恐怖の合図はまだ出せません）")
+    if nm.status is RuleStatus.PENDING_FG:
+        rows.append("・25〜29 → " + pending(nm))
+    elif "not_a_rise_prev_normal_raw" in nm.reasons:
+        rows.append("・25〜29 → 買い合図なし（条件が前のセッションから続いており、最初の日ではありません）")
+    elif "armed_confirmed_false" in nm.reasons:
+        rows.append("・25〜29 → 買い合図なし（合図の準備ができていません）")
+    else:
+        rows.append("・25〜29 → 買い合図なし（市場側の条件が揃っていません）")
+    if tr.status is RuleStatus.PENDING_FG:
+        rows.append("・30以上 → " + pending(tr, "（条件つき。0株か再参加かは手元で）"))
+    else:
+        rows.append("・30以上 → 買い合図なし（トレンド参加の条件に当たりません）")
+    return rows
+
+
+FG_NOT_RECORDED = "再通知はありません。記録しないと、次の朝の判定で合図の準備が「不明」になります。"
+
+
+def _day_parts(result):
+    """(heading conclusion, body lines) of a day that was judged (a DayResult)."""
+    if result.decision is not None and result.run_class in RATIO_SIGNAL_CLASSES:
+        rule = _signal_rule(result)
+        if rule is not None:
+            return _signal_parts(result, rule)
+    if result.decision is None and result.run_class is RunClass.WAITING_FG:
+        today = _today("F&Gを見て、下の表で判断してください。F&Gは今夜の寄付きの前までに記録してください。")
+        return "F&G未記録のため未確定", (today,) + tuple(_branch_rows(result)) + (FG_NOT_RECORDED,)
+    if result.decision is None:
+        today = _today("購入の合図はありません。F&Gは今夜の寄付きの前までに記録してください。")
+        return "買い合図なし（F&Gがどの値でも）", (today, "理由：今日は、F&Gがどの値でも買いの条件が揃いません。", FG_NOT_RECORDED)
+    today = _today("このツールからの購入の合図はありません。")
+    return "買い合図なし", (today, _no_signal_reason(result), _ready_line(result.next_state))
+
+
+def _plain_why(rule):
+    return "、".join(PLAIN_WHY.get(r, r) for r in rule.reasons)
+
+
+def _plain_rule(rule):
+    label = RULE_LABEL[rule.name]
+    if rule.status is RuleStatus.MET:
+        return "%s：成立（利用可能資金の%d%%）" % (label, rule.ratio)
+    if rule.status is RuleStatus.NOT_MET:
+        return "%s：不成立（%s）" % (label, _plain_why(rule))
+    if rule.status is RuleStatus.UNCONFIRMED:
+        return "%s：参考・未確認（%s）" % (label, _plain_why(rule))
+    return "%s：F&G次第（%s）" % (label, _plain_why(rule))
+
+
+def _cents(value):
+    return str(Decimal(str(value)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
+
+def _observed_text(decision):
+    at = decision.observed_at.astimezone(JST)
+    return "%d/%d %02d:%02d" % (at.month, at.day, at.hour, at.minute)
+
+
+def _day_detail(result):
+    meta = result.series_meta
+    lines = ["詳細（記録用） 対象D=%s（米国セッション）" % result.d]
+    if result.decision is None:
+        lines.append("・F&G：未記録（購入条件は未確定です）")
+    else:
+        lines.append("・F&G %s（%s 記録）" % (_fg(result.decision.value), _observed_text(result.decision)))
+    lines.append("・" + "／".join(_plain_rule(result.rules[k]) for k in ("EXFEAR", "NORMAL", "TREND")))
+    state = {Tri.TRUE: "できている（確認済み）", Tri.FALSE: "確認済みでない（消費済み）", Tri.UNKNOWN: "不明"}
+    lines.append("・合図の準備：%s、F&G 30以上の連続：%d日" % (state[result.effective_armed], result.effective_streak))
+    if result.gap:
+        lines.append("・前日までの記録が途切れたため、合図の準備を不明、連続を0日にしました（F&Gが0という意味ではありません）")
+    if result.soxl_close is not None:
+        lines.append("・P20の原価目安 b*=%s（SOXL終値 %s÷1.2、終値は表示だけ丸めています）。売却の推奨・指値ではありません。"
+                     "保有を入力していないので、本人のP20は判定していません"
+                     % (bstar(result.soxl_close, meta.get("soxl_close_definition")), _cents(result.soxl_close)))
+        lines.append("・b*と原価の差が0.01未満の境界付近は、表示だけで断定せず n×D終値÷B−1≧0.20 を直接確認してください")
+    else:
+        lines.append("・P20の原価目安 b*：SOXL D終値が入力にないため表示しません")
+    pending_trend = result.rules["TREND"].status is RuleStatus.PENDING_FG
+    if any(r.status in (RuleStatus.MET, RuleStatus.UNCONFIRMED) for r in result.rules.values()) or pending_trend:
+        lines += ["・" + t.strip() for t in _profile_lines(result)[1:]]
+    lines.append("・データ検査済み（%s〜%s、入力 %s）" % (meta.get("first_date"), meta.get("last_date"), "/".join(
+        m["sha256"][:12] for m in (meta.get("input_manifest") or [])) or "なし"))
+    lines.append("・株数・金額・売却の推奨・注文方式は出しません")
+    return tuple(lines)
+
+
+def _error_parts(result):
+    """(heading conclusion, body lines, detail lines) of a day that could not be judged (an ErrorResult)."""
+    if result.run_class is RunClass.CONFLICT:
+        today = _today("F&Gの記録が重なっています。チャットで知らせてください。")
+    else:
+        today = _today("この通知を買い合図として扱わないでください。8:40の2回目で判定が届くことがあります。届かなければチャットで知らせてください。")
+    body = (today, code_reason_line(result.code))
+    detail = ["詳細（記録用） 対象D=%s" % (result.d or "不明"),
+              "・コード: %s%s" % (result.code, "" if result.field is None else "（%s）" % result.field),
+              "・条件未達ではありません。古い日付に落とした判定や前日補完は行っていません。市場状態は変更していません。"]
+    if result.detail:
+        detail.append("・先に処理するセッション: %s" % result.detail)
+    detail += ["・" + t for t in ERROR_HINT.get(result.code, [])]
+    return "今朝は判定できませんでした（条件未達ではありません）", body, tuple(detail)
+
+
+def plain_notice(result):
+    """The parts of the notice that a person reads, from the result of a day (the judgment itself, never from a text)."""
+    label = date_label(result.d)
+    if isinstance(result, ErrorResult):
+        conclusion, body, detail = _error_parts(result)
+        head = "【SOXL %s】%s" % (label, conclusion) if label else "【SOXL】" + conclusion
+        return PlainNotice(head, body, (), detail)
+    conclusion, body = _day_parts(result)
+    return PlainNotice("【SOXL %sの判定】%s" % (label, conclusion), tuple(body), (), _day_detail(result))
 
 
 def render_message(result):

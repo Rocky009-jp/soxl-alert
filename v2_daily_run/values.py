@@ -3,6 +3,7 @@
 No file, clock, network, environment variable or store is touched here. A RunReport is made only by run_morning; it
 holds fixed identifiers, dates taken from the session list and the preview text -- never a path, an exception text, a
 URL or a secret -- and its repr never shows the text."""
+from v2_core.display import PlainNotice
 from v2_core.errors import CoreError
 
 DONE, STALE, STOPPED = "DONE", "STALE", "STOPPED"
@@ -25,6 +26,17 @@ def _headline_ok(text):
     """A headline is one non-empty line of printable characters (no line break of any kind), at most HEADLINE_MAX long."""
     return (type(text) is str and 0 < len(text) <= HEADLINE_MAX and text.isprintable() and text == text.strip()
             and len(text.splitlines()) == 1)
+
+
+def _plain_ok(plain):
+    """A PlainNotice whose heading is one non-empty printable line and whose lines are single printable lines."""
+    def line(text):
+        return type(text) is str and 0 < len(text) and text.isprintable() and text == text.strip() \
+            and len(text.splitlines()) == 1
+    return (type(plain) is PlainNotice and line(plain.heading)
+            and all(type(part) is tuple and part and all(line(t) for t in part)
+                    for part in (plain.body, plain.detail))
+            and type(plain.notes) is tuple and all(line(t) for t in plain.notes))
 
 
 class RunError(CoreError):
@@ -74,22 +86,26 @@ class RunReport(_Immutable):
     evaluated (None when it was not). message: the preview text (DONE: the core text; otherwise a plain notice that no
     result was produced). code / field / rule / detail: why the run stopped (None for DONE). history_digest: the digest
     of the last history that was read or saved. headline: the ratio part of the notice's first line (a DONE report of a
-    day with a signal; otherwise None). It is one line and is made by run_morning from the same judgment as the text."""
+    day with a signal; otherwise None). It is one line and is made by run_morning from the same judgment as the text.
+    plain: the parts of the notice that a person reads (a PlainNotice made by run_morning from the same judgment; run_morning
+    sets it on every DONE report, any other report has None). The notice is made from it, never from the text of `message`."""
 
     _NAMES = ("outcome", "exit_code", "target_d", "consumed", "target_status", "message", "code", "field", "rule",
-              "detail", "history_digest", "headline")
+              "detail", "history_digest", "headline", "plain")
     __slots__ = _NAMES
 
     def __init__(self, outcome, target_d, consumed, target_status, message, code=None, field=None, rule=None,
-                 detail=None, history_digest=None, headline=None):
+                 detail=None, history_digest=None, headline=None, plain=None):
         if outcome not in OUTCOMES:
             raise ValueError("outcome")
         if headline is not None and (outcome != DONE or not _headline_ok(headline)):
             raise ValueError("headline")
+        if plain is not None and (outcome != DONE or not _plain_ok(plain)):
+            raise ValueError("plain")
         values = {"outcome": outcome, "exit_code": EXIT_OK if outcome == DONE else EXIT_NOT_OK,
                   "target_d": target_d, "consumed": tuple(consumed), "target_status": target_status,
                   "message": message, "code": code, "field": field, "rule": rule, "detail": detail,
-                  "history_digest": history_digest, "headline": headline}
+                  "history_digest": history_digest, "headline": headline, "plain": plain}
         for name in self._NAMES:
             object.__setattr__(self, name, values[name])
 
