@@ -1,0 +1,31 @@
+[
+ {
+  "name": "R11 gap note loses the sessions",
+  "status": "SURVIVED",
+  "failed": [],
+  "sec": 79.5
+ },
+ {
+  "name": "R17 MORNING notice drops the notes of run_morning",
+  "status": "DETECTED",
+  "failed": [
+   {
+    "suite": "v2_notice",
+    "n": 2,
+    "first": [
+     "ERROR: test_gap_lines_come_from_the_report_and_stay_above_the_separator (test_notice_01_texts.Notes.test_gap_lines_come_from_the_report_and_stay_above_the_separator)",
+     "FAIL: test_a_morning_with_a_gap_has_the_gap_lines_above_the_separator (test_notice_01_texts.EndToEnd.test_a_morning_with_a_gap_has_the_gap_lines_above_the_separator)"
+    ]
+   },
+   {
+    "suite": "v2_notify",
+    "n": 2,
+    "first": [
+     "FAIL: test_a_morning_does_not_repeat_a_day_that_the_s4a_text_names (test_s4b_04_text.MissingRecords.test_a_morning_does_not_repeat_a_day_that_the_s4a_text_names)",
+     "FAIL: test_a_morning_with_both_kinds_names_each_day_once (test_s4b_04_text.MissingRecords.test_a_morning_with_both_kinds_names_each_day_once)"
+    ]
+   }
+  ],
+  "sec": 74.3
+ }
+]

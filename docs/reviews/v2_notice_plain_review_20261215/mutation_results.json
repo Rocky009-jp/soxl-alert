@@ -1,0 +1,229 @@
+[
+ {
+  "name": "R00 control (comment only)",
+  "status": "SURVIVED",
+  "failed": [],
+  "sec": 97.5
+ },
+ {
+  "name": "R01 ready line: streak shown one more",
+  "status": "DETECTED",
+  "failed": [
+   {
+    "suite": "v2_notice",
+    "n": 4,
+    "first": [
+     "FAIL: test_extreme_fear_band_with_the_signal_already_used (test_notice_01_texts.NoSignal.test_extreme_fear_band_with_the_signal_already_used)",
+     "FAIL: test_the_count_comes_from_the_state_after_the_day_not_a_written_number (test_notice_01_texts.NoSignal.test_the_count_comes_from_the_state_after_the_day_not_a_written_number)",
+     "FAIL: test_the_line_on_the_next_signals_follows_the_state_after_the_day (test_notice_01_texts.NoSignal.test_the_line_on_the_next_signals_follows_the_state_after_the_day)"
+    ]
+   }
+  ],
+  "sec": 98.5
+ },
+ {
+  "name": "R02 ready line from the state before D",
+  "status": "DETECTED",
+  "failed": [
+   {
+    "suite": "v2_notice",
+    "n": 2,
+    "first": [
+     "FAIL: test_the_count_comes_from_the_state_after_the_day_not_a_written_number (test_notice_01_texts.NoSignal.test_the_count_comes_from_the_state_after_the_day_not_a_written_number)",
+     "FAIL: test_the_line_on_the_next_signals_follows_the_state_after_the_day (test_notice_01_texts.NoSignal.test_the_line_on_the_next_signals_follows_the_state_after_the_day)"
+    ]
+   }
+  ],
+  "sec": 83.1
+ },
+ {
+  "name": "R03 25-29 reasons: armed-false checked before not-a-rise",
+  "status": "DETECTED",
+  "failed": [
+   {
+    "suite": "v2_notice",
+    "n": 1,
+    "first": [
+     "FAIL: test_normal_band_reasons (test_notice_01_texts.NoSignal.test_normal_band_reasons)"
+    ]
+   }
+  ],
+  "sec": 80.4
+ },
+ {
+  "name": "R04 F&G table: no unconfirmed mark",
+  "status": "DETECTED",
+  "failed": [
+   {
+    "suite": "v2_notice",
+    "n": 1,
+    "first": [
+     "FAIL: test_the_rows_follow_the_rules (test_notice_01_texts.NoFg.test_the_rows_follow_the_rules)"
+    ]
+   }
+  ],
+  "sec": 78.7
+ },
+ {
+  "name": "R05 unconfirmed reason of NORMAL uses the EXFEAR words",
+  "status": "DETECTED",
+  "failed": [
+   {
+    "suite": "v2_notice",
+    "n": 1,
+    "first": [
+     "FAIL: test_reference_unconfirmed_is_not_said_like_a_signal (test_notice_01_texts.SignalDays.test_reference_unconfirmed_is_not_said_like_a_signal)"
+    ]
+   }
+  ],
+  "sec": 79.4
+ },
+ {
+  "name": "R06 detail: UNCONFIRMED written as 成立",
+  "status": "SURVIVED",
+  "failed": [],
+  "sec": 80.6
+ },
+ {
+  "name": "R07 missing-record lines and after-open note below the separator",
+  "status": "DETECTED",
+  "failed": [
+   {
+    "suite": "v2_notify",
+    "n": 2,
+    "first": [
+     "FAIL: test_a_morning_names_the_first_save_after_the_genesis_although_its_gap_is_false (test_s4b_04_text.MissingRecords.test_a_morning_names_the_first_save_after_the_genesis_although_its_gap_is_false)",
+     "FAIL: test_a_morning_with_both_kinds_names_each_day_once (test_s4b_04_text.MissingRecords.test_a_morning_with_both_kinds_names_each_day_once)"
+    ]
+   }
+  ],
+  "sec": 95.6
+ },
+ {
+  "name": "R08 F&G-less no-signal morning gets the table",
+  "status": "DETECTED",
+  "failed": [
+   {
+    "suite": "v2_notice",
+    "n": 1,
+    "first": [
+     "FAIL: test_a_day_that_has_no_signal_whatever_the_f_and_g_is (test_notice_01_texts.NoFg.test_a_day_that_has_no_signal_whatever_the_f_and_g_is)"
+    ]
+   }
+  ],
+  "sec": 103.0
+ },
+ {
+  "name": "R09 ERROR without a target shows the UTC date as a session",
+  "status": "DETECTED",
+  "failed": [
+   {
+    "suite": "v2_notice",
+    "n": 1,
+    "first": [
+     "FAIL: test_the_error_notice_with_and_without_a_target_day (test_notice_01_texts.NotJudged.test_the_error_notice_with_and_without_a_target_day)"
+    ]
+   },
+   {
+    "suite": "v2_notify",
+    "n": 1,
+    "first": [
+     "FAIL: test_a_run_error_without_a_closed_session_sends_one_error_keyed_by_the_utc_date (test_s4b_03_error.ErrorNotice.test_a_run_error_without_a_closed_session_sends_one_error_keyed_by_the_utc_date)"
+    ]
+   }
+  ],
+  "sec": 93.0
+ },
+ {
+  "name": "R10 DATA_ERROR gets the conflict today line",
+  "status": "DETECTED",
+  "failed": [
+   {
+    "suite": "v2_notice",
+    "n": 1,
+    "first": [
+     "FAIL: test_data_error_and_conflict_of_the_core (test_notice_01_texts.NotJudged.test_data_error_and_conflict_of_the_core)"
+    ]
+   }
+  ],
+  "sec": 84.2
+ },
+ {
+  "name": "R11 gap note loses the sessions",
+  "status": "NOT_APPLIED(2)"
+ },
+ {
+  "name": "R12 close rounded down",
+  "status": "DETECTED",
+  "failed": [
+   {
+    "suite": "v2_notice",
+    "n": 2,
+    "first": [
+     "FAIL: test_b_star_is_the_floor_of_the_raw_close_and_only_the_shown_close_is_rounded (test_notice_01_texts.Detail.test_b_star_is_the_floor_of_the_raw_close_and_only_the_shown_close_is_rounded)",
+     "FAIL: test_the_new_texts (test_notice_01_texts.RealDays.test_the_new_texts)"
+    ]
+   }
+  ],
+  "sec": 90.4
+ },
+ {
+  "name": "R13 b* from the rounded close",
+  "status": "DETECTED",
+  "failed": [
+   {
+    "suite": "v2_notice",
+    "n": 2,
+    "first": [
+     "FAIL: test_b_star_is_the_floor_of_the_raw_close_and_only_the_shown_close_is_rounded (test_notice_01_texts.Detail.test_b_star_is_the_floor_of_the_raw_close_and_only_the_shown_close_is_rounded)",
+     "FAIL: test_the_new_texts (test_notice_01_texts.RealDays.test_the_new_texts)"
+    ]
+   }
+  ],
+  "sec": 91.7
+ },
+ {
+  "name": "R14 detail loses the gap line",
+  "status": "DETECTED",
+  "failed": [
+   {
+    "suite": "v2_notice",
+    "n": 1,
+    "first": [
+     "FAIL: test_the_break_of_the_record_is_in_the_detail (test_notice_01_texts.Detail.test_the_break_of_the_record_is_in_the_detail)"
+    ]
+   }
+  ],
+  "sec": 94.2
+ },
+ {
+  "name": "R15 trend row without the condition tail",
+  "status": "DETECTED",
+  "failed": [
+   {
+    "suite": "v2_notice",
+    "n": 3,
+    "first": [
+     "FAIL: test_every_number_of_a_row_is_the_ratio_of_its_rule (test_notice_01_texts.NoFg.test_every_number_of_a_row_is_the_ratio_of_its_rule)",
+     "FAIL: test_the_table_of_a_day_where_the_trend_can_hold (test_notice_01_texts.NoFg.test_the_table_of_a_day_where_the_trend_can_hold)",
+     "FAIL: test_the_new_texts (test_notice_01_texts.RealDays.test_the_new_texts)"
+    ]
+   }
+  ],
+  "sec": 88.2
+ },
+ {
+  "name": "R16 HALT notes dropped for publish_conflict",
+  "status": "DETECTED",
+  "failed": [
+   {
+    "suite": "v2_notify",
+    "n": 1,
+    "first": [
+     "FAIL: test_the_note_of_the_unsure_save_is_in_a_halt_of_the_two_codes_only (test_s4b_04_text.Notes.test_the_note_of_the_unsure_save_is_in_a_halt_of_the_two_codes_only)"
+    ]
+   }
+  ],
+  "sec": 90.8
+ }
+]
