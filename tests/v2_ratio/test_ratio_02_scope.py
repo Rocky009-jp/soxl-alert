@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "v2_scope_chain"))
 import sc_helpers as C  # noqa: E402  (read-only Git helpers of the range tests)
 
 START = "2c7320fb138f3982cc20bb56e9e923a6a3d51638"
-END = None          # not accepted yet; the next stage replaces None with the accepted final commit
+END = "090dfcee60472f75acd4eb3f253e1d34e3b0cf04"   # accepted (receipt 894694a); frozen when the plain notice began
 REV = END or "HEAD"
 
 NEW_DIR = "tests/v2_ratio/"
