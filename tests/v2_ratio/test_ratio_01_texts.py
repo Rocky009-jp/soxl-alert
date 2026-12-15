@@ -49,13 +49,15 @@ EXPECTED = {
 }
 
 
-def done_report(text, headline=None, d=R.D):
-    return A.RunReport(A.DONE, d, (), "PREPARED", text, headline=headline)
+def done_report(text, headline=None, d=R.D, plain=None):
+    return A.RunReport(A.DONE, d, (), "PREPARED", text, headline=headline, plain=plain)
 
 
 def notice_of(result):
-    """The morning notice of a judgment, made the way run_morning makes the report (the text and the headline)."""
-    return N.compose_notice(done_report(display.render_message(result), display.ratio_headline(result)), SESSIONS, NOW)
+    """The morning notice of a judgment, made the way run_morning makes the report (the text, the headline and the parts
+    of the notice). Since the plain-notice change the notice is made from the parts, not from the ratio headline."""
+    return N.compose_notice(done_report(display.render_message(result), display.ratio_headline(result),
+                                        plain=display.plain_notice(result)), SESSIONS, NOW)
 
 
 class SignalDays(unittest.TestCase):
@@ -68,15 +70,18 @@ class SignalDays(unittest.TestCase):
             self.assertEqual(display.ratio_headline(result), headline, name)
             self.assertEqual(display.ratio_line(result), line, name)
 
-    def test_the_first_line_of_the_notice_and_the_body_line(self):
+    def test_the_preview_text_has_the_body_line_and_the_notice_is_made_from_the_plain_parts(self):
+        # the local preview (render_message) keeps the ratio line under the run-class line; the notice of the plain-notice
+        # change no longer holds the ratio headline or this line (it says the ratio in its own heading and today line)
         for name, (headline, line) in EXPECTED.items():
+            lines = display.render_message(RESULTS[name]).splitlines()
+            self.assertIn("実行区分", lines[0])
+            self.assertEqual(lines[1], line, name)               # right under the run-class line
             text = notice_of(RESULTS[name]).text
-            lines = text.splitlines()
-            self.assertEqual(lines[0], "【SOXL日次】対象D=%s ／ %s" % (R.D, headline), name)
-            self.assertTrue(lines[1].startswith(display.render_message(RESULTS[name]).splitlines()[0]), name)
-            self.assertIn("実行区分", lines[1])
-            self.assertEqual(lines[2], line, name)               # right under the run-class line
-            self.assertEqual(text.count("投入比率"), 2, name)         # the two places, nowhere else
+            self.assertEqual(text.count("投入比率"), 0, name)
+            self.assertNotIn(line, text.splitlines(), name)
+            rule = next(r for r in RESULTS[name].rules.values() if r.status in (RuleStatus.MET, RuleStatus.UNCONFIRMED))
+            self.assertIn("利用可能資金の%d%%" % rule.ratio, text.splitlines()[0], name)
 
     def test_the_number_is_the_ratio_of_the_judgment_and_not_a_written_in_string(self):
         for name in R.SIGNAL:
@@ -167,14 +172,7 @@ class DaysWithoutEmphasis(unittest.TestCase):
                 continue
             report = done_report(display.render_message(result), display.ratio_headline(result))
             self.assertIsNone(report.headline, name)
-            self.assertEqual(N.compose_notice(report, SESSIONS, NOW).text, GOLDEN["notice:" + name], name)
-            self.assertNotIn("投入比率", GOLDEN["notice:" + name])
-
-    def test_the_halt_and_the_error_notices_are_the_old_text(self):
-        halt = A.RunReport(A.STALE, R.D, (), None, "plain notice", code="run_session_unconfirmed", field="sessions",
-                           detail="2026-01-12")
-        self.assertEqual(N.compose_notice(halt, SESSIONS, NOW).text, GOLDEN["halt"])
-        self.assertEqual(N.compose_error_notice(R.D, "run_args_invalid", "RunError").text, GOLDEN["error"])
+            self.assertNotIn("投入比率", GOLDEN["notice:" + name])        # the notice of 2c7320f (the notice itself changed since)
 
     def test_a_signal_day_is_the_old_text_plus_the_two_lines_and_nothing_else(self):
         for name, (headline, line) in EXPECTED.items():
@@ -183,12 +181,6 @@ class DaysWithoutEmphasis(unittest.TestCase):
             self.assertEqual(len(body), len(old_body) + 1, name)
             self.assertEqual(body[:1] + body[2:], old_body, name)              # drop the one new line, the rest is equal
             self.assertEqual(body[1], line, name)
-            new_notice = notice_of(RESULTS[name]).text.split("\n")
-            old_notice = GOLDEN["notice:" + name].split("\n")
-            self.assertEqual(len(new_notice), len(old_notice) + 1, name)
-            self.assertEqual(new_notice[0], old_notice[0] + " ／ " + headline, name)
-            self.assertEqual(new_notice[1:2] + new_notice[3:], old_notice[1:], name)
-            self.assertEqual(new_notice[2], line, name)
             self.assertEqual(display.render(RESULTS[name]).split("\n")[1], line, name)
 
     def test_the_summary_is_untouched_on_every_day(self):
@@ -223,9 +215,15 @@ class RunReportHeadline(unittest.TestCase):
         self.assertNotIn("投入比率", N.compose_notice(halt, SESSIONS, NOW).text)
 
     def test_compose_does_not_parse_the_text(self):
-        # a text that holds the words but a report without a headline: the first line stays as it was
-        report = done_report("【…】\n▶ 投入比率：**利用可能資金の100%**\nx")
-        self.assertEqual(N.compose_notice(report, SESSIONS, NOW).text.splitlines()[0], "【SOXL日次】対象D=%s" % R.D)
+        # a text that holds the words, beside the plain parts of a day without a signal: the notice is made from the parts
+        report = done_report("【…】\n▶ 投入比率：**利用可能資金の100%**\nx", plain=display.plain_notice(RESULTS["no_signal"]))
+        text = N.compose_notice(report, SESSIONS, NOW).text
+        self.assertEqual(text.splitlines()[0], "【SOXL 1/9(金)の判定】買い合図なし")
+        self.assertNotIn("投入比率", text)
+
+    def test_a_done_report_without_the_plain_parts_is_refused_by_compose(self):
+        with self.assertRaises(N.NotifyError):
+            N.compose_notice(done_report("text"), SESSIONS, NOW)
 
 
 class OneLineAndSplit(unittest.TestCase):
@@ -236,17 +234,14 @@ class OneLineAndSplit(unittest.TestCase):
             text = notice_of(RESULTS[name]).text
             first = text.split("\n", 1)[0]
             self.assertEqual(len(first.splitlines()), 1)
-            self.assertTrue(first.startswith("【SOXL日次】対象D=%s ／ " % R.D), name)
+            self.assertTrue(first.startswith("【SOXL 1/9(金)の判定】"), name)
             self.assertLess(len(first), 80, name)
 
-    def test_the_live_text_changes_only_the_preview_heading(self):
+    def test_the_live_text_changes_nothing_in_a_notice_that_has_no_preview_heading(self):
         for name in R.SIGNAL:
             text = notice_of(RESULTS[name]).text
-            live = live_text(text)
-            self.assertEqual(live.split("\n")[0], text.split("\n")[0])
-            self.assertEqual(live.split("\n")[2], text.split("\n")[2])
-            self.assertTrue(live.split("\n")[1].startswith("【詳細】"))
-            self.assertEqual(len(split_text(live)), 1)
+            self.assertEqual(live_text(text), text, name)
+            self.assertEqual(len(split_text(live_text(text))), 1)
 
     def test_a_long_notice_is_cut_at_line_ends_and_the_first_line_stays_whole(self):
         for name in R.SIGNAL:
@@ -258,8 +253,7 @@ class OneLineAndSplit(unittest.TestCase):
             head = parts[0].split("\n")
             self.assertEqual(head[0], "（1/%d）" % len(parts))
             self.assertEqual(head[1], text.split("\n")[0], name)
-            self.assertTrue(head[2].startswith("【詳細】 対象D="), name)
-            self.assertEqual(head[3], display.ratio_line(RESULTS[name]), name)
+            self.assertTrue(head[2].startswith("▶ **今日すること："), name)
             for part in parts:
                 self.assertLessEqual(len(part), LIMIT + 12)
 
@@ -293,22 +287,22 @@ class RealDayOfThe19th(unittest.TestCase):
         return evaluate_day(MarketState("2026-11-18", Tri.TRUE, 0, Tri.FALSE), "2026-11-19", series, sessions,
                             [observation]), sessions
 
-    def test_the_rebuilt_old_text_is_the_real_one_without_the_two_lines(self):
+    def test_the_rebuilt_old_text_is_the_real_one_without_the_ratio_line(self):
         result, sessions = self.rebuilt_result()
-        text = N.compose_notice(done_report(display.render_message(result), None, "2026-11-19"), sessions, NOW).text
-        # the rebuild without the new lines must be the real text: the check that the rebuild is the real day
-        without = [line for line in text.split("\n") if not line.startswith("▶ 投入比率")]
-        self.assertEqual(without, self.old_lines())
+        body = display.render_message(result).split("\n")
+        # the rebuild without the ratio line must be the body of the real text (the real text's first line was the notice's):
+        # the check that the rebuild is the real day
+        without = [line for line in body if not line.startswith("▶ 投入比率")]
+        self.assertEqual(without, self.old_lines()[1:])
 
-    def test_the_new_text_adds_exactly_the_two_lines(self):
+    def test_the_preview_text_adds_exactly_the_ratio_line(self):
         result, sessions = self.rebuilt_result()
-        new = notice_of_with(result, sessions).split("\n")
-        old = self.old_lines()
+        new = display.render_message(result).split("\n")
+        old = self.old_lines()[1:]
         self.assertEqual(len(new), len(old) + 1)
-        self.assertEqual(new[0], old[0] + " ／ 投入比率：利用可能資金の100%")
-        self.assertEqual(new[1], old[1])
-        self.assertEqual(new[2], "▶ 投入比率：**利用可能資金の100%**（極端恐怖・確認済み、比率のみ）")
-        self.assertEqual(new[3:], old[2:])
+        self.assertEqual(new[0], old[0])
+        self.assertEqual(new[1], "▶ 投入比率：**利用可能資金の100%**（極端恐怖・確認済み、比率のみ）")
+        self.assertEqual(new[2:], old[1:])
 
 
     def test_the_real_day_is_one_part_and_the_first_line_is_the_first_line_of_the_message(self):
@@ -319,13 +313,14 @@ class RealDayOfThe19th(unittest.TestCase):
         parts = split_text(text)
         self.assertEqual(len(parts), 1)
         lines = parts[0].split("\n")
-        self.assertEqual(lines[0], "【SOXL日次】対象D=2026-11-19 ／ 投入比率：利用可能資金の100%")
-        self.assertEqual(lines[1].split(" ")[0], "【詳細】")
-        self.assertEqual(lines[2], "▶ 投入比率：**利用可能資金の100%**（極端恐怖・確認済み、比率のみ）")
+        self.assertEqual(lines[0], "【SOXL 11/19(木)の判定】買い合図あり：利用可能資金の100%")
+        self.assertTrue(lines[1].startswith("▶ **今日すること："))
+        self.assertEqual(lines[lines.index(display.SEPARATOR) + 1], "詳細（記録用） 対象D=2026-11-19（米国セッション）")
 
 
 def notice_of_with(result, sessions):
-    report = done_report(display.render_message(result), display.ratio_headline(result), result.d)
+    report = done_report(display.render_message(result), display.ratio_headline(result), result.d,
+                         plain=display.plain_notice(result))
     return N.compose_notice(report, sessions, NOW).text
 
 
@@ -337,7 +332,7 @@ class EndToEnd(H.Case):
         for i in (1, 2, 3):
             self.w.ledger.append(H.P.obs("R%d" % i, H.D[i], base))
 
-    def test_a_confirmed_signal_morning_sends_the_ratio_in_both_places(self):
+    def test_a_confirmed_signal_morning_sends_the_ratio_in_the_heading_and_the_today_line(self):
         self.world({H.D[3]: dict(soxx=110.0, rsi=56.0, shd=1.0, prev_rsi=54.0)}, 35.0)
         now = H.now_at(H.D[3])
         reference = self.reference(now)
@@ -348,19 +343,21 @@ class EndToEnd(H.Case):
         report = self.job(now)
         self.assertEqual(report.delivery, "SENT")
         lines = self.last_text().splitlines()
-        self.assertEqual(lines[0], "【SOXL日次】対象D=%s ／ 投入比率：利用可能資金の25%%（手元確認が必要）" % H.D[3])
-        self.assertEqual(lines[2], "▶ 投入比率：**利用可能資金の25%**（トレンド参加・確認済み、比率のみ。0株か再参加かは手元確認）")
+        self.assertEqual(lines[0], "【SOXL %sの判定】買い合図あり：利用可能資金の25%%（条件つき）" % H.label(H.D[3]))
+        self.assertEqual(lines[1], "▶ **今日すること：今夜の寄付きで購入する場合、利用可能資金の25%が目安です。0株のとき、または全売却から"
+                                   "3セッション以上空けた再参加のときだけです（手元で確かめてください）。**")
         self.assertEqual(report.d, H.D[3])
         self.assertEqual(report.kind, "morning")                       # the key (<D>-morning) is the same as before
 
-    def test_a_morning_without_a_signal_sends_the_old_first_line(self):
+    def test_a_morning_without_a_signal_says_so_in_the_heading_and_has_no_ratio(self):
         self.world({}, 35.0)
         now = H.now_at(H.D[3])
         reference = self.reference(now)
         self.assertIsNone(reference.headline)
         self.assertEqual(self.job(now).delivery, "SENT")
-        self.assertEqual(self.last_text().splitlines()[0], "【SOXL日次】対象D=%s" % H.D[3])
+        self.assertEqual(self.last_text().splitlines()[0], "【SOXL %sの判定】買い合図なし" % H.label(H.D[3]))
         self.assertNotIn("投入比率", self.last_text())
+        self.assertNotIn("利用可能資金の", self.last_text().split(display.SEPARATOR)[0])
 
     def test_the_outbox_key_and_the_hash_follow_the_text_that_was_sent(self):
         self.world({H.D[3]: dict(soxx=110.0, rsi=56.0, shd=1.0, prev_rsi=54.0)}, 35.0)

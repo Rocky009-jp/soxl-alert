@@ -143,7 +143,7 @@ class Heading(H.D.Case):
         self.assertEqual(R.live_text("no heading"), "no heading")
         self.assertEqual(R.live_text(R.PREVIEW_HEAD * 2), R.LIVE_HEAD * 2)
 
-    def test_a_live_morning_posts_the_live_heading_and_the_outbox_keeps_the_original(self):
+    def test_a_live_morning_posts_the_notice_as_it_is_and_has_no_preview_heading(self):
         work, net = H.Work(self), H.Net("2026-07-21")
         self.assertEqual(work.init(net, "live").code, 0)
         result = work.morning(net, "live", "2026-07-21")
@@ -152,20 +152,19 @@ class Heading(H.D.Case):
         posted = net.posts()[0]["content"]
         self.assertNotIn("プレビュー", posted)
         self.assertNotIn(R.PREVIEW_HEAD, posted)
-        self.assertIn(R.LIVE_HEAD, posted)
+        self.assertTrue(posted.startswith("【SOXL 7/21(火)の判定】"))
         claim = json.loads(work.remote.blob("v2-outbox", "2026-07-21-morning.claim.json").decode("utf-8"))
-        self.assertIn(R.PREVIEW_HEAD, claim["text"])
-        self.assertNotIn(R.LIVE_HEAD, claim["text"])
-        self.assertEqual(posted, claim["text"].replace(R.PREVIEW_HEAD, R.LIVE_HEAD))
-        # the recorded hash is the hash of the text before the swap
+        self.assertNotIn(R.PREVIEW_HEAD, claim["text"])
+        self.assertEqual(posted, claim["text"])                    # the notice holds no preview heading: the swap changes nothing
+        # the recorded hash is the hash of the text that was posted
         parent = tempfile.mkdtemp(prefix="v2s4e_mirror_")
         self.addCleanup(__import__("shutil").rmtree, parent, True)
         outbox = H.GS.GitOutbox(H.GS.Git(work.dir), "v2-outbox", parent, H.C.clock)
         entry = [e for e in N.outbox_status(outbox, "2026-07-21") if e.kind == "morning"][0]
         self.assertEqual(entry.text_sha256, hashlib.sha256(claim["text"].encode("utf-8")).hexdigest())
-        self.assertNotEqual(entry.text_sha256, hashlib.sha256(posted.encode("utf-8")).hexdigest())
+        self.assertEqual(entry.text_sha256, hashlib.sha256(posted.encode("utf-8")).hexdigest())
 
-    def test_a_resend_goes_through_the_same_swap(self):
+    def test_a_resend_goes_through_the_same_path_and_has_no_preview_heading(self):
         work, net = H.Work(self), H.Net("2026-07-21")
         self.assertEqual(work.init(net, "live").code, 0)
         net.discord = ["500"]
@@ -177,14 +176,16 @@ class Heading(H.D.Case):
         body = net.posts()[-1]["content"]
         self.assertTrue(body.startswith("【再送】"))
         self.assertNotIn(R.PREVIEW_HEAD, body)
-        self.assertIn(R.LIVE_HEAD, body)
+        self.assertIn("今日すること", body)
 
-    def test_the_dry_record_keeps_the_preview_heading(self):
+    def test_the_dry_record_is_marked_as_not_sent_and_has_no_preview_heading(self):
         work, net = H.Work(self), H.Net("2026-07-21")
         self.assertEqual(work.init(net, "dry").code, 0)
         result = work.morning(net, "dry", "2026-07-21")
-        self.assertIn(R.PREVIEW_HEAD, result.block())
+        self.assertIn("#### text (dry: not sent)", result.text)           # the mark of the copy of a run that sent nothing
+        self.assertNotIn(R.PREVIEW_HEAD, result.block())
         self.assertNotIn(R.LIVE_HEAD, result.block())
+        self.assertEqual(net.posts(), [])
         sender_ = R.DrySender()
         self.assertEqual(sender_.send(TEXT), "SENT")
         self.assertEqual(sender_.texts, [TEXT])

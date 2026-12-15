@@ -23,8 +23,9 @@ class Morning(H.Case):
         self.assertEqual(len(self.sender.texts), 1)
         self.assertEqual(H.names(self.oroot), [D[3] + "-morning.claim.json", D[3] + "-morning.result.json"])
         text = self.sender.texts[0]
-        expected_message = self.reference(now).message                      # the S4-A text of the same inputs
-        self.assertEqual(text, "【SOXL日次】対象D=%s\n%s" % (D[3], expected_message))
+        ref = self.reference(now)                                           # the S4-A report of the same inputs
+        self.assertEqual(text, H.morning_text(ref))
+        self.assertEqual(text.splitlines()[0], "【SOXL %sの判定】%s" % (H.label(D[3]), ref.plain.heading.split("】", 1)[1]))
         raw_claim = H.bread(self.oroot, D[3] + "-morning.claim.json")
         claim = json.loads(raw_claim.decode("utf-8"))
         self.assertEqual(set(claim), CLAIM_KEYS)
@@ -46,7 +47,7 @@ class Morning(H.Case):
         S.decide(self.w, [4])
         report = self.job(H.now_at(D[4]))
         self.assertEqual((report.run_outcome, report.delivery, report.exit_code), ("DONE", "SENT", 0))
-        self.assertTrue(self.last_text().startswith("【SOXL日次】対象D=%s\n" % D[4]))
+        self.assertTrue(self.last_text().startswith("【SOXL %sの判定】" % H.label(D[4])))
 
     def test_the_same_morning_again_sends_nothing_and_changes_no_byte(self):
         S.decide(self.w, [1, 2, 3])
@@ -92,7 +93,7 @@ class Halt(H.Case):
         self.w.sessions = P.make_sessions()
         S.decide(self.w, [4])
 
-    def test_a_stale_morning_sends_one_halt_notice_with_the_s4a_text(self):
+    def test_a_stale_morning_sends_one_halt_notice_made_from_the_code(self):
         now = H.now_at(D[4])
         report = self.job(now)
         self.assertEqual((report.run_outcome, report.kind, report.d, report.delivery, report.exit_code, report.code),
@@ -101,8 +102,14 @@ class Halt(H.Case):
         ref = self.reference(now)
         self.assertEqual((ref.outcome, ref.code), ("STALE", "run_session_unconfirmed"))
         text = self.last_text()
-        self.assertEqual(text.splitlines()[0], "【SOXL日次】対象D=%s ／判定なし" % D[4])
-        self.assertTrue(text.endswith(ref.message))
+        lines = text.splitlines()
+        self.assertEqual(lines[0], "【SOXL %s】%s" % (H.label(D[4]), H.HALT_CONCLUSION))
+        self.assertTrue(lines[1].startswith("▶ **今日すること：") and lines[1].endswith("**"))
+        self.assertEqual(lines[2], "理由：対象のセッションの価格がまだ確定していません。前日の値や古い日付で補っていません。")
+        self.assertEqual(lines[lines.index(H.SEPARATOR) + 1], "詳細（記録用） 対象D=%s" % D[4])
+        self.assertIn("・理由コード: run_session_unconfirmed（sessions）", lines)
+        self.assertIn("・対象のセッション: %s" % ref.detail, lines)
+        self.assertNotIn("ローカルプレビュー", text)
         claim = H.jread(self.oroot, D[4] + "-halt.claim.json")
         self.assertEqual((claim["kind"], claim["run_outcome"], claim["code"]), ("halt", "STALE", "run_session_unconfirmed"))
 

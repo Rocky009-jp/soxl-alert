@@ -26,7 +26,8 @@ class MissingRecords(H.Case):
         self.assertNotIn(D[2], ref.message)
         self.job(now)
         lines = self.last_text().splitlines()
-        self.assertEqual(lines[:3], ["【SOXL日次】対象D=%s ／判定なし" % D[4], MISSING_HEAD, missing_line(D[3], [D[2]])])
+        self.assertEqual(lines[0], "【SOXL %s】%s" % (H.label(D[4]), H.HALT_CONCLUSION))
+        self.assertEqual(lines[3:5], [MISSING_HEAD, missing_line(D[3], [D[2]])])             # right after the reason
         self.assertEqual(self.last_text().count(MISSING_HEAD), 1)
 
     def test_a_halt_also_names_the_missing_days_of_a_day_whose_gap_is_false(self):
@@ -47,9 +48,8 @@ class MissingRecords(H.Case):
         self.assertEqual([(c.d, c.gap, c.skipped_sessions) for c in ref.consumed], [(D[2], False, (D[1],))])
         self.assertNotIn(S4A_GAP_HEAD, ref.message)                    # the S4-A text writes gap=true days only
         self.job(now)
-        lines = self.last_text().splitlines()
-        self.assertEqual(lines[:3], ["【SOXL日次】対象D=%s" % D[3], MISSING_HEAD, missing_line(D[2], [D[1]])])
-        self.assertTrue(self.last_text().endswith(ref.message))
+        self.assertEqual(self.last_text(), H.morning_text(ref, [MISSING_HEAD, missing_line(D[2], [D[1]])]))
+        self.assertEqual(self.last_text().splitlines()[0], "【SOXL %sの判定】F&G未記録のため未確定" % H.label(D[3]))
 
     def test_a_morning_does_not_repeat_a_day_that_the_s4a_text_names(self):
         S.decide(self.w, [1, 3])
@@ -60,7 +60,9 @@ class MissingRecords(H.Case):
         self.job(now)
         text = self.last_text()
         self.assertNotIn(MISSING_HEAD, text)
-        self.assertEqual(text.count(D[2]), ref.message.count(D[2]))     # D2 is named as often as the S4-A text names it
+        parts = ref.plain                                               # D2 is named as often as the report's own parts name it
+        named = "\n".join((parts.heading,) + parts.body + parts.notes + parts.detail)
+        self.assertEqual(text.count(D[2]), named.count(D[2]))
 
     def test_a_morning_with_both_kinds_names_each_day_once(self):
         S.decide(self.w, [2, 4])                    # D2: first save, D1 skipped, gap false; D4: D3 skipped, gap true
@@ -74,7 +76,8 @@ class MissingRecords(H.Case):
         self.assertNotIn(missing_line(D[4], [D[3]]), text)
         self.assertEqual(text.count(S4A_GAP_HEAD), 1)
         self.assertEqual(text.count(MISSING_HEAD), 1)
-        self.assertLess(text.index(MISSING_HEAD), text.index(S4A_GAP_HEAD))
+        self.assertLess(text.index(S4A_GAP_HEAD), text.index(MISSING_HEAD))          # the notes of the report come first
+        self.assertLess(text.index(MISSING_HEAD), text.index(H.SEPARATOR))
 
     def test_several_skipped_sessions_are_listed_in_order(self):
         S.decide(self.w, [4])
@@ -88,7 +91,7 @@ class MissingRecords(H.Case):
 
 
 class Notes(H.Case):
-    AFTER_OPEN = "※この実行は対象Dの次の寄付き（%s）の後です。下の分岐表の寄付きは過ぎています。"
+    AFTER_OPEN = "※この実行は対象Dの次の寄付き（%s）の後です。「今夜の寄付き」と書いてあっても、その寄付きは過ぎています。"
     UNSURE = "※最後の日の保存は確認できていません。"
     BOUNDARY = "※対象Dは記録の開始境界の日です。次のセッションから処理します。異常ではありません。"
     CONCURRENT = "※別の実行が同時に動いていた可能性があります。同じDの判定が別に届いたら、そちらが有効です。"
@@ -186,18 +189,19 @@ class Notes(H.Case):
 
 
 class Body(H.Case):
-    def test_the_s4a_text_is_inside_the_notice_unchanged_for_the_morning_and_the_halt(self):
+    def test_the_parts_of_the_report_make_the_morning_notice_and_the_preview_text_is_in_neither_notice(self):
         S.decide(self.w, [1, 2, 3])
         ref = self.reference(H.now_at(D[3]))
         self.job(H.now_at(D[3]))
-        self.assertIn(ref.message, self.last_text())
-        self.assertEqual(self.last_text().count(ref.message), 1)
+        self.assertEqual(self.last_text(), H.morning_text(ref))
+        self.assertNotIn(ref.message.splitlines()[0], self.last_text())               # the "ローカルプレビュー" heading
         self.setUp()
         self.w = P.World(0, unconfirmed=(D[4],))
         S.decide(self.w, [1, 2, 3])
         ref = self.reference(H.now_at(D[4]))
         self.job(H.now_at(D[4]))
-        self.assertIn(ref.message, self.last_text())
+        self.assertNotIn("ローカルプレビュー", self.last_text())
+        self.assertEqual(self.last_text().splitlines()[0], "【SOXL %s】%s" % (H.label(D[4]), H.HALT_CONCLUSION))
 
     def test_the_text_made_by_the_compose_function_equals_the_text_that_was_sent_and_stored(self):
         S.decide(self.w, [1, 2, 3])
@@ -214,7 +218,7 @@ class Body(H.Case):
         with self.assertRaises(ZeroDivisionError):
             self.job(H.now_at(D[2]), series=H.RaisingSeries(ZeroDivisionError("x")))
         self.assertNotIn(ref.message.splitlines()[0], self.last_text())
-        self.assertEqual(len(self.last_text().splitlines()), 3)
+        self.assertEqual(len(self.last_text().splitlines()), 8)             # heading, today, reason, line, 4 lines of the detail
 
     def test_compose_checks_its_arguments(self):
         S.decide(self.w, [1, 2, 3])

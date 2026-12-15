@@ -34,6 +34,24 @@ MODE = "file_sync_only" if REAL_WINDOWS else "strict"
 UTC = timezone.utc
 
 
+SEPARATOR = "────────"
+WEEKDAYS = "月火水木金土日"
+HALT_CONCLUSION = "今朝は判定できませんでした（条件未達ではありません）"
+
+
+def label(d):
+    """M/D(曜) of a session date: written here, by the calendar, not taken from the code under test."""
+    day = datetime.strptime(d, "%Y-%m-%d")
+    return "%d/%d(%s)" % (day.month, day.day, WEEKDAYS[day.weekday()])
+
+
+def morning_text(report, extra=()):
+    """The MORNING notice that the S4-A report must give: heading, body, notes (the S4-A gap lines), the lines that the
+    notice adds (extra), the separator and the detail. All of them are the values of the report's own plain parts."""
+    plain = report.plain
+    return "\n".join([plain.heading] + list(plain.body) + list(plain.notes) + list(extra) + [SEPARATOR] + list(plain.detail))
+
+
 def sha(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
@@ -299,4 +317,6 @@ def signal(path):
 def kind_of(text):
     """The kind of notice that a text is (from its heading line)."""
     heading = text.splitlines()[0]
-    return "error" if "実行の誤り" in heading else "halt" if heading.endswith("／判定なし") else "morning"
+    if "今朝は判定できませんでした" not in heading:
+        return "morning"
+    return "halt" if "・この実行で保存した日:" in text else "error"          # the two have the same heading now

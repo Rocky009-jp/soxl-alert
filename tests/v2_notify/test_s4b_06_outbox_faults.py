@@ -45,7 +45,8 @@ class Order(H.Case):
         S.decide(self.w, [1, 2, 3])
         self.job(H.now_at(D[3]))
         raw = H.bread(self.oroot, D[3] + "-morning.claim.json")
-        self.assertIn("【SOXL日次】".encode("utf-8"), raw)
+        self.assertIn("【SOXL ".encode("utf-8"), raw)
+        self.assertIn("今日すること".encode("utf-8"), raw)
         self.assertNotIn(b"\\u", raw)
 
 

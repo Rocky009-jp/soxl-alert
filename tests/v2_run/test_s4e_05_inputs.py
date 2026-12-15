@@ -24,7 +24,7 @@ class WrongInputs(H.D.Case):
         self.assertEqual((kv["run_outcome"], kv["key"], kv["delivery"], kv["send_status"], kv["code"]),
                          ("STOPPED", DAY + "-halt", "SENT", "SENT", code))
         self.assertTrue(kv["inputs_failure"].startswith(code + "（"))
-        self.assertIn("判定なし", result.block())
+        self.assertIn("今朝は判定できませんでした", result.block())
         self.assertIn(code, result.block())
         self.assertEqual(H.leaks(result.text), [])
         if word is None:
@@ -105,7 +105,7 @@ class WrongInputs(H.D.Case):
         self.assertEqual(result.all("fetch_failure"), ["SOXX http_429"])
         self.assertEqual(len(net.posts()), 1)
         self.assertIsNone(result.block())                    # a live run writes no text
-        self.assertIn("判定なし", net.posts()[0]["content"])
+        self.assertIn("今朝は判定できませんでした", net.posts()[0]["content"])
         again = work.morning(net, "live", DAY, hhmm="08:40", start=START) if net.override.pop("SOXX") else None
         self.assertEqual((again.kv["run_outcome"], again.kv["key"], again.kv["delivery"]), ("DONE", DAY + "-morning", "SENT"))
         self.assertEqual(len(net.posts()), 2)                # the judgment after a judgment-less notice is sent (S4-B)

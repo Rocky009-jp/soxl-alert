@@ -73,7 +73,9 @@ def build(root):
         out["body:" + name] = body
         out["render:" + name] = display.render(res)
         if hasattr(res, "series_meta"):          # a judgment: the morning notice around the body
-            report = run_values.RunReport(run_values.DONE, D, (), "PREPARED", body)
+            plain = display.plain_notice(res) if hasattr(display, "plain_notice") else None    # (absent at 2c7320f)
+            report = run_values.RunReport(run_values.DONE, D, (), "PREPARED", body,
+                                          **({"plain": plain} if plain is not None else {}))
             out["notice:" + name] = notify.compose_notice(report, sessions, now).text
     halt = run_values.RunReport(run_values.STALE, D, (), None, "plain notice", code="run_session_unconfirmed",
                                 field="sessions", detail="2026-01-12")

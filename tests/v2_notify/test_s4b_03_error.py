@@ -24,9 +24,11 @@ class ErrorNotice(H.Case):
         self.assertIsNone(report.report)
         self.assertEqual(H.names(self.oroot), [key_date + "-error.claim.json", key_date + "-error.result.json"])
         text = self.last_text()
-        self.assertEqual(text.splitlines()[0], "【SOXL日次】判定なし（実行の誤り） 日付（UTC）=%s" % key_date)
-        self.assertIn("理由コード: run_no_closed_session", text)
-        self.assertNotIn("（", text.splitlines()[2])           # a RunError names no exception type
+        self.assertEqual(text.splitlines()[0], "【SOXL】" + H.HALT_CONCLUSION)     # no target day: no date in the heading
+        self.assertIn("詳細（記録用） 日付（UTC）=%s" % key_date, text.splitlines())
+        self.assertIn("・理由コード: run_no_closed_session", text.splitlines())
+        self.assertEqual(text.splitlines()[2], "理由：終了したセッションがまだありません。前日の値や古い日付で補っていません。")
+        self.assertNotIn("例外の型", text)                      # a RunError names no exception type
         again = self.job(H.now_at(D[0], 9), store=silent)       # the same UTC day
         self.assertEqual((again.delivery, again.existing_status, again.exit_code), ("SKIPPED_CLAIMED", "SENT", 1))
         self.assertEqual(len(self.sender.texts), 1)
@@ -45,8 +47,16 @@ class ErrorNotice(H.Case):
         self.assertIs(ctx.exception, error)
         self.assertEqual(len(self.sender.texts), 1)
         text = self.last_text()
-        self.assertEqual(text, "【SOXL日次】判定なし（実行の誤り） 対象D=%s\n  今朝は結果を出していません。条件未達ではありません。\n"
-                               "  理由コード: unexpected_error（ZeroDivisionError）" % D[2])
+        self.assertEqual(text, "\n".join([
+            "【SOXL %s】今朝は判定できませんでした（条件未達ではありません）" % H.label(D[2]),
+            "▶ **今日すること：この通知を買い合図として扱わないでください。8:40の2回目で判定が届くことがあります。"
+            "届かなければチャットで知らせてください。**",
+            "理由：想定外のエラーが起きました。前日の値や古い日付で補っていません。",
+            "────────",
+            "詳細（記録用） 対象D=%s" % D[2],
+            "・理由コード: unexpected_error",
+            "・例外の型: ZeroDivisionError",
+            "・今朝は結果を出していません。条件未達ではありません。"]))
         stored = [H.bread(self.oroot, n).decode("utf-8") for n in H.names(self.oroot)]
         self.assertEqual(len(stored), 2)
         for forbidden in ("boom", "/secret", "path", "https", "token", "hunter2", self.oroot, self.hroot):
@@ -65,7 +75,7 @@ class ErrorNotice(H.Case):
         with self.assertRaises(decimal.InvalidOperation):
             self.job(H.now_at(D[3]), series=series)
         self.assertEqual(len(self.sender.texts), 1)
-        self.assertIn("理由コード: unexpected_error（InvalidOperation）", self.last_text())
+        self.assertIn("・理由コード: unexpected_error\n・例外の型: InvalidOperation", self.last_text())
         self.assertEqual(H.names(self.oroot), [D[3] + "-error.claim.json", D[3] + "-error.result.json"])
 
     def test_a_core_error_that_escapes_the_run_is_an_error_notice_and_is_not_raised(self):
@@ -74,7 +84,7 @@ class ErrorNotice(H.Case):
         report = self.job(H.now_at(D[3]), series=series)
         self.assertEqual((report.run_outcome, report.kind, report.d, report.delivery, report.code),
                          (None, "error", D[3], "SENT", "soxl_price_definition_unknown"))
-        self.assertIn("理由コード: soxl_price_definition_unknown（InputError）", self.last_text())
+        self.assertIn("・理由コード: soxl_price_definition_unknown\n・例外の型: InputError", self.last_text())
 
     def test_the_type_name_in_the_text_is_a_plain_identifier(self):
         class Odd(Exception):
@@ -83,7 +93,7 @@ class ErrorNotice(H.Case):
         S.decide(self.w, [1])
         with self.assertRaises(Exception):
             self.job(H.now_at(D[2]), series=H.RaisingSeries(Odd("m")))
-        self.assertIn("unexpected_error（Exception）", self.last_text())
+        self.assertIn("・理由コード: unexpected_error\n・例外の型: Exception\n", self.last_text())
         self.assertNotIn("secret", self.last_text())
 
 

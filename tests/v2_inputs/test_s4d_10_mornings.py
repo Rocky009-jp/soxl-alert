@@ -10,7 +10,7 @@ from v2_core.fixture import load_research_fixture
 
 I = H.I
 DAYS = H.table_days("2026-07-21", "2026-08-11")[:6]
-FINGERPRINT = re.compile("入力SHA256先頭12桁=[0-9a-f/]+")
+FINGERPRINT = re.compile("、入力 [0-9a-f/]+")
 
 
 class SixMornings(H.Case):

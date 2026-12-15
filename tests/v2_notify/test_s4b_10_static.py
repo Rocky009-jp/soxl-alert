@@ -13,6 +13,7 @@ S = H.S
 RUNTIME = tuple("v2_notify/%s.py" % n for n in ("__init__", "compose", "job", "outbox", "values"))
 STANDARD = {"datetime", "hashlib", "json", "os", "secrets", "stat"}
 ALLOWED_FROM = {
+    "v2_core.display": {"SEPARATOR", "TODAY_MARK", "code_reason_line", "date_label"},
     "v2_core.errors": {"CoreError"},
     "v2_core.sessions": {"SessionList"},
     "v2_persistence.local.fsops": {"FileOps"},

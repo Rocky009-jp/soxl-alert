@@ -152,7 +152,7 @@ class Resend(H.D.Case):
         self.assertEqual(result.code, 0)
         self.assertEqual((result.kv["delivery"], result.kv["original_status"]), ("SENT", "UNKNOWN"))
         self.assertEqual(len(net.posts()), 2)
-        self.assertIn("判定なし", net.posts()[-1]["content"])
+        self.assertIn("今朝は判定できませんでした", net.posts()[-1]["content"])
 
     def test_the_same_id_is_never_sent_twice_and_a_sent_original_is_refused(self):
         work, net = self.unknown_morning()

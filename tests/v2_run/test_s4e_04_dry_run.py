@@ -11,7 +11,7 @@ from v2_core.fixture import load_research_fixture
 
 D, I = H.D, H.I
 DAYS = H.days("2026-07-21", "2026-07-28")[:5]
-FINGERPRINT = re.compile("入力SHA256先頭12桁=[0-9a-f/]+")
+FINGERPRINT = re.compile("、入力 [0-9a-f/]+")
 
 
 class FiveDryMornings(H.D.Case):
