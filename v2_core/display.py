@@ -464,7 +464,11 @@ def _day_detail(result):
         lines.append("・F&G %s（%s 記録）" % (_fg(result.decision.value), _observed_text(result.decision)))
     lines.append("・" + "／".join(_plain_rule(result.rules[k]) for k in ("EXFEAR", "NORMAL", "TREND")))
     state = {Tri.TRUE: "できている（確認済み）", Tri.FALSE: "確認済みでない（消費済み）", Tri.UNKNOWN: "不明"}
-    lines.append("・合図の準備：%s、F&G 30以上の連続：%d日" % (state[result.effective_armed], result.effective_streak))
+    ready = "・合図の準備（Dの判定に使った値）：%s、F&G 30以上の連続：%d日" % (state[result.effective_armed], result.effective_streak)
+    if result.decision is not None and result.next_state is not None:
+        # the body (the last line of a day without a signal) tells the state after D; both are named, never one for the other
+        ready += " → Dの反映後：%s、%d日" % (state[result.next_state.armed], result.next_state.streak)
+    lines.append(ready)
     if result.gap:
         lines.append("・前日までの記録が途切れたため、合図の準備を不明、連続を0日にしました（F&Gが0という意味ではありません）")
     if result.soxl_close is not None:
