@@ -1,0 +1,21 @@
+# 判定の記録（Googleフォーム）のステップのひな形。設計 docs/tasks/V2_RECORD_FORM_DESIGN.md §2.1（第2版 a695ce2）の YAML そのもの。
+# この場所（docs/ops/）は GitHub Actions が読まないので、公開リポジトリでは動かない。
+#
+# 写す先：非公開リポジトリ soxl-alert-v2-run の .github/workflows/v2-morning.yml の jobs.run.steps の最後（v2_run のステップの後）。
+# 写すのは設計 §7 の手順で、Rocky さんの承認の後。先に V2_CODE_SHA を v2_record を含む受領版へ切り替え、その後でこのステップを足す
+# （逆の順だと毎朝 No module named v2_record が隠れて続く）。
+#
+# 写す前に確かめる：steps.mode は E-4 で本番に足したモードのステップ（id: mode、$GITHUB_OUTPUT へ mode を書く）。本番の id・出力名と
+# 合わせる。公開リポジトリの E-0 のひな形 V2_MORNING_WORKFLOW_TEMPLATE.yml にはこのモードのステップも秘密の行も無く、E-0 の受入試験
+# （tests/v2_run/test_s4e_13_static.py）が「秘密を読む行を含めない」ことを確かめているので、ひな形には足さず、この別のファイルに置く。
+#
+# 秘密 V2_RECORD_FORM_PREFILL：Rocky さんが作る事前入力リンク（§7 の 5・6）。このステップが走るのは live のときだけなので、dry では渡らない。
+      # 判定の記録（Googleフォーム）。書く実行の morning・live だけ。失敗してもジョブは失敗にしない。
+      - name: v2_record
+        if: ${{ !cancelled() && steps.mode.outputs.mode == 'live' && (github.event_name == 'schedule' || inputs.command == 'morning') }}
+        continue-on-error: true
+        timeout-minutes: 3
+        working-directory: code
+        env:
+          V2_RECORD_FORM_PREFILL: ${{ secrets.V2_RECORD_FORM_PREFILL }}
+        run: python3 -E -B -m v2_record --mode live --workdir "$GITHUB_WORKSPACE/state" --code-version "$V2_CODE_SHA"
