@@ -1,0 +1,37 @@
+X01 DETECTED 01(1) | unconfirmed day gets the buy sentence
+X02 DETECTED 01(1) | a stored time with microseconds is refused
+X03 DETECTED 01(1) | rsi and previous rsi swapped
+X04 DETECTED 01(1) | sma200 shows soxx
+X05 DETECTED 01(3) 04(1) | armed before D instead of after D
+X06 DETECTED 01(1) 04(1) | streak before D instead of after D
+X07 DETECTED 01(1) | UNKNOWN wins over a SENT resend
+X08 SURVIVED  | first of two effective APPLY of one D (J-11)
+X09 DETECTED 01(1) | row of another date accepted
+X10 SURVIVED  | loose query parsing
+X11 DETECTED 02(1) | one entry for two keys accepted
+X12 DETECTED 02(1) | entry.<not digits> accepted
+X13 DETECTED 02(2) 04(1) | a bare timeout is not 'timeout'
+X14 DETECTED 02(1) | a pasted trailing newline refuses the secret
+X15 DETECTED 02(2) 04(1) | POST to viewform
+X16 DETECTED 02(1) | non-ASCII / inner space accepted
+X17 SURVIVED  | a mark may replace an existing one (J-12)
+X18 SURVIVED  | a non-file entry on v2-record is skipped
+X19 SURVIVED  | mark file name and its d may differ
+X20 SURVIVED  | mark event_hash unchecked
+X21 SURVIVED  | changed counts marks at or before the boundary
+X22 DETECTED 04(1) | a marked D without APPLY not counted (J-07)
+X23 SURVIVED  | SOXL adjusted close instead of close
+X24 DETECTED 04(1) 05(1) | latest SOXL close for every row
+X25 DETECTED 04(2) 05(1) | mark holds input_hash
+X26 SURVIVED  | code version unchecked
+X27 DETECTED 04(1) | outbox file name unchecked
+X28 SURVIVED  | a NotifyError of the outbox reads as not sent
+X29 DETECTED 04(4) | mark before send
+X30 SURVIVED  | budget boundary
+X31 DETECTED 04(8) | newest first
+X32 SURVIVED  | 301 / 308 followed
+X33 SURVIVED  | budget checked before the pause
+X34 DETECTED 04(14) | (control) crash
+X35 SURVIVED  | a local branch is written in the work directory
+X36 DETECTED 04(1) | an unknown argument accepted
+detected 22 / 36

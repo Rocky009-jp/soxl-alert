@@ -1,0 +1,483 @@
+[
+ {
+  "id": "X01",
+  "file": "rows.py",
+  "what": "unconfirmed day gets the buy sentence",
+  "status": "DETECTED",
+  "by": [
+   {
+    "module": "01",
+    "n": 1,
+    "first": [
+     "FAIL: test_reference_unconfirmed (test_rec_01_rows.Signals.test_reference_unconfirmed)"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X02",
+  "file": "rows.py",
+  "what": "a stored time with microseconds is refused",
+  "status": "DETECTED",
+  "by": [
+   {
+    "module": "01",
+    "n": 1,
+    "first": [
+     "ERROR: test_the_fg_time_is_japan_time_to_the_minute (test_rec_01_rows.Values.test_the_fg_time_is_japan_time_to_the_minute)"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X03",
+  "file": "rows.py",
+  "what": "rsi and previous rsi swapped",
+  "status": "DETECTED",
+  "by": [
+   {
+    "module": "01",
+    "n": 1,
+    "first": [
+     "FAIL: test_the_design_example_row_of_2026_12_15 (test_rec_01_rows.Example.test_the_design_example_row_of_2026_12_15)"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X04",
+  "file": "rows.py",
+  "what": "sma200 shows soxx",
+  "status": "DETECTED",
+  "by": [
+   {
+    "module": "01",
+    "n": 1,
+    "first": [
+     "FAIL: test_the_design_example_row_of_2026_12_15 (test_rec_01_rows.Example.test_the_design_example_row_of_2026_12_15)"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X05",
+  "file": "rows.py",
+  "what": "armed before D instead of after D",
+  "status": "DETECTED",
+  "by": [
+   {
+    "module": "01",
+    "n": 3,
+    "first": [
+     "FAIL: test_other_shapes_are_refused (test_rec_01_rows.Refused.test_other_shapes_are_refused)",
+     "FAIL: test_armed_words (test_rec_01_rows.Signals.test_armed_words)",
+     "FAIL: test_reference_unconfirmed (test_rec_01_rows.Signals.test_reference_unconfirmed)"
+    ]
+   },
+   {
+    "module": "04",
+    "n": 1,
+    "first": [
+     "FAIL: test_every_effective_apply_is_sent_oldest_first_with_its_values (test_rec_04_run.FirstRun.test_every_effective_apply_is_sent_oldest_first_with_its_values)"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X06",
+  "file": "rows.py",
+  "what": "streak before D instead of after D",
+  "status": "DETECTED",
+  "by": [
+   {
+    "module": "01",
+    "n": 1,
+    "first": [
+     "FAIL: test_other_shapes_are_refused (test_rec_01_rows.Refused.test_other_shapes_are_refused)"
+    ]
+   },
+   {
+    "module": "04",
+    "n": 1,
+    "first": [
+     "FAIL: test_every_effective_apply_is_sent_oldest_first_with_its_values (test_rec_04_run.FirstRun.test_every_effective_apply_is_sent_oldest_first_with_its_values)"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X07",
+  "file": "rows.py",
+  "what": "UNKNOWN wins over a SENT resend",
+  "status": "DETECTED",
+  "by": [
+   {
+    "module": "01",
+    "n": 1,
+    "first": [
+     "FAIL: test_the_three_values (test_rec_01_rows.NoticeWord.test_the_three_values)"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X08",
+  "file": "rows.py",
+  "what": "first of two effective APPLY of one D (J-11)",
+  "status": "SURVIVED",
+  "by": []
+ },
+ {
+  "id": "X09",
+  "file": "rows.py",
+  "what": "row of another date accepted",
+  "status": "DETECTED",
+  "by": [
+   {
+    "module": "01",
+    "n": 1,
+    "first": [
+     "FAIL: test_other_shapes_are_refused (test_rec_01_rows.Refused.test_other_shapes_are_refused)"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X10",
+  "file": "form.py",
+  "what": "loose query parsing",
+  "status": "SURVIVED",
+  "by": []
+ },
+ {
+  "id": "X11",
+  "file": "form.py",
+  "what": "one entry for two keys accepted",
+  "status": "DETECTED",
+  "by": [
+   {
+    "module": "02",
+    "n": 1,
+    "first": [
+     "FAIL: test_keys_and_entries (test_rec_02_form.Prefill.test_keys_and_entries)"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X12",
+  "file": "form.py",
+  "what": "entry.<not digits> accepted",
+  "status": "DETECTED",
+  "by": [
+   {
+    "module": "02",
+    "n": 1,
+    "first": [
+     "FAIL: test_keys_and_entries (test_rec_02_form.Prefill.test_keys_and_entries)"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X13",
+  "file": "form.py",
+  "what": "a bare timeout is not 'timeout'",
+  "status": "DETECTED",
+  "by": [
+   {
+    "module": "02",
+    "n": 2,
+    "first": [
+     "FAIL: test_socket_errors_are_words (test_rec_02_form.Post.test_socket_errors_are_words)",
+     "FAIL: test_the_failures_and_their_words (test_rec_02_form.Post.test_the_failures_and_their_words)"
+    ]
+   },
+   {
+    "module": "04",
+    "n": 1,
+    "first": [
+     "FAIL: test_every_post_failure_is_a_stop_before_the_mark (test_rec_04_run.Failures.test_every_post_failure_is_a_stop_before_the_mark)"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X14",
+  "file": "form.py",
+  "what": "a pasted trailing newline refuses the secret",
+  "status": "DETECTED",
+  "by": [
+   {
+    "module": "02",
+    "n": 1,
+    "first": [
+     "ERROR: test_the_order_of_the_link_does_not_matter_and_usp_is_ignored (test_rec_02_form.Prefill.test_the_order_of_the_link_does_not_matter_and_usp_is_ignored)"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X15",
+  "file": "form.py",
+  "what": "POST to viewform",
+  "status": "DETECTED",
+  "by": [
+   {
+    "module": "02",
+    "n": 2,
+    "first": [
+     "FAIL: test_the_link_of_google_s_prefill_is_read (test_rec_02_form.Prefill.test_the_link_of_google_s_prefill_is_read)",
+     "FAIL: test_the_order_of_the_link_does_not_matter_and_usp_is_ignored (test_rec_02_form.Prefill.test_the_order_of_the_link_does_not_matter_and_usp_is_ignored)"
+    ]
+   },
+   {
+    "module": "04",
+    "n": 1,
+    "first": [
+     "FAIL: test_every_effective_apply_is_sent_oldest_first_with_its_values (test_rec_04_run.FirstRun.test_every_effective_apply_is_sent_oldest_first_with_its_values)"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X16",
+  "file": "form.py",
+  "what": "non-ASCII / inner space accepted",
+  "status": "DETECTED",
+  "by": [
+   {
+    "module": "02",
+    "n": 1,
+    "first": [
+     "FAIL: test_host_scheme_and_path (test_rec_02_form.Prefill.test_host_scheme_and_path)"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X17",
+  "file": "marks.py",
+  "what": "a mark may replace an existing one (J-12)",
+  "status": "SURVIVED",
+  "by": []
+ },
+ {
+  "id": "X18",
+  "file": "marks.py",
+  "what": "a non-file entry on v2-record is skipped",
+  "status": "SURVIVED",
+  "by": []
+ },
+ {
+  "id": "X19",
+  "file": "marks.py",
+  "what": "mark file name and its d may differ",
+  "status": "SURVIVED",
+  "by": []
+ },
+ {
+  "id": "X20",
+  "file": "marks.py",
+  "what": "mark event_hash unchecked",
+  "status": "SURVIVED",
+  "by": []
+ },
+ {
+  "id": "X21",
+  "file": "entry.py",
+  "what": "changed counts marks at or before the boundary",
+  "status": "SURVIVED",
+  "by": []
+ },
+ {
+  "id": "X22",
+  "file": "entry.py",
+  "what": "a marked D without APPLY not counted (J-07)",
+  "status": "DETECTED",
+  "by": [
+   {
+    "module": "04",
+    "n": 1,
+    "first": [
+     "FAIL: test_a_marked_day_whose_apply_changed_is_counted_and_not_sent (test_rec_04_run.Changed.test_a_marked_day_whose_apply_changed_is_counted_and_not_sent)"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X23",
+  "file": "entry.py",
+  "what": "SOXL adjusted close instead of close",
+  "status": "SURVIVED",
+  "by": []
+ },
+ {
+  "id": "X24",
+  "file": "entry.py",
+  "what": "latest SOXL close for every row",
+  "status": "DETECTED",
+  "by": [
+   {
+    "module": "04",
+    "n": 1,
+    "first": [
+     "FAIL: test_every_effective_apply_is_sent_oldest_first_with_its_values (test_rec_04_run.FirstRun.test_every_effective_apply_is_sent_oldest_first_with_its_values)"
+    ]
+   },
+   {
+    "module": "05",
+    "n": 1,
+    "first": [
+     "FAIL: test_rows_and_marks_come_from_the_effective_chain_only (test_rec_05_supersede.Superseded.test_rows_and_marks_come_from_the_effective_chain_only)"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X25",
+  "file": "entry.py",
+  "what": "mark holds input_hash",
+  "status": "DETECTED",
+  "by": [
+   {
+    "module": "04",
+    "n": 2,
+    "first": [
+     "FAIL: test_a_marked_day_whose_apply_changed_is_counted_and_not_sent (test_rec_04_run.Changed.test_a_marked_day_whose_apply_changed_is_counted_and_not_sent)",
+     "FAIL: test_one_mark_per_row_by_one_commit_and_one_push_each (test_rec_04_run.FirstRun.test_one_mark_per_row_by_one_commit_and_one_push_each)"
+    ]
+   },
+   {
+    "module": "05",
+    "n": 1,
+    "first": [
+     "FAIL: test_rows_and_marks_come_from_the_effective_chain_only (test_rec_05_supersede.Superseded.test_rows_and_marks_come_from_the_effective_chain_only)"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X26",
+  "file": "entry.py",
+  "what": "code version unchecked",
+  "status": "SURVIVED",
+  "by": []
+ },
+ {
+  "id": "X27",
+  "file": "entry.py",
+  "what": "outbox file name unchecked",
+  "status": "DETECTED",
+  "by": [
+   {
+    "module": "04",
+    "n": 1,
+    "first": [
+     "FAIL: test_an_outbox_ref_that_is_missing_or_not_plain_files_sends_nothing (test_rec_04_run.Notice.test_an_outbox_ref_that_is_missing_or_not_plain_files_sends_nothing)"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X28",
+  "file": "entry.py",
+  "what": "a NotifyError of the outbox reads as not sent",
+  "status": "SURVIVED",
+  "by": []
+ },
+ {
+  "id": "X29",
+  "file": "entry.py",
+  "what": "mark before send",
+  "status": "DETECTED",
+  "by": [
+   {
+    "module": "04",
+    "n": 4,
+    "first": [
+     "FAIL: test_a_failed_post_stops_the_run_and_the_rest_waits (test_rec_04_run.Failures.test_a_failed_post_stops_the_run_and_the_rest_waits)",
+     "FAIL: test_a_rejected_push_stops_and_the_next_run_sends_that_day_again (test_rec_04_run.Failures.test_a_rejected_push_stops_and_the_next_run_sends_that_day_again)",
+     "FAIL: test_an_uncertain_push_stops (test_rec_04_run.Failures.test_an_uncertain_push_stops)"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X30",
+  "file": "entry.py",
+  "what": "budget boundary",
+  "status": "SURVIVED",
+  "by": []
+ },
+ {
+  "id": "X31",
+  "file": "entry.py",
+  "what": "newest first",
+  "status": "DETECTED",
+  "by": [
+   {
+    "module": "04",
+    "n": 8,
+    "first": [
+     "FAIL: test_a_failed_post_stops_the_run_and_the_rest_waits (test_rec_04_run.Failures.test_a_failed_post_stops_the_run_and_the_rest_waits)",
+     "FAIL: test_a_rejected_push_stops_and_the_next_run_sends_that_day_again (test_rec_04_run.Failures.test_a_rejected_push_stops_and_the_next_run_sends_that_day_again)",
+     "FAIL: test_an_unknown_run_class_stops_at_that_day (test_rec_04_run.Failures.test_an_unknown_run_class_stops_at_that_day)"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X32",
+  "file": "form.py",
+  "what": "301 / 308 followed",
+  "status": "SURVIVED",
+  "by": []
+ },
+ {
+  "id": "X33",
+  "file": "entry.py",
+  "what": "budget checked before the pause",
+  "status": "SURVIVED",
+  "by": []
+ },
+ {
+  "id": "X34",
+  "file": "entry.py",
+  "what": "(control) crash",
+  "status": "DETECTED",
+  "by": [
+   {
+    "module": "04",
+    "n": 14,
+    "first": [
+     "ERROR: test_a_failed_post_stops_the_run_and_the_rest_waits (test_rec_04_run.Failures.test_a_failed_post_stops_the_run_and_the_rest_waits)",
+     "ERROR: test_a_rejected_push_stops_and_the_next_run_sends_that_day_again (test_rec_04_run.Failures.test_a_rejected_push_stops_and_the_next_run_sends_that_day_again)",
+     "ERROR: test_an_uncertain_push_stops (test_rec_04_run.Failures.test_an_uncertain_push_stops)"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X35",
+  "file": "marks.py",
+  "what": "a local branch is written in the work directory",
+  "status": "SURVIVED",
+  "by": []
+ },
+ {
+  "id": "X36",
+  "file": "entry.py",
+  "what": "an unknown argument accepted",
+  "status": "DETECTED",
+  "by": [
+   {
+    "module": "04",
+    "n": 1,
+    "first": [
+     "FAIL: test_a_wrong_argument_is_refused_before_anything_is_read (test_rec_04_run.Arguments.test_a_wrong_argument_is_refused_before_anything_is_read)"
+    ]
+   }
+  ]
+ }
+]
