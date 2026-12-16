@@ -1,0 +1,115 @@
+[
+ {
+  "name": "R00 control (comment only)",
+  "status": "SURVIVED",
+  "failed": [],
+  "sec": 49.6
+ },
+ {
+  "name": "R02 ready line from the state before D",
+  "status": "DETECTED",
+  "failed": [
+   {
+    "suite": "v2_notice",
+    "n": 3,
+    "first": [
+     "FAIL: test_the_count_comes_from_the_state_after_the_day_not_a_written_number (test_notice_01_texts.NoSignal.test_the_count_comes_from_the_state_after_the_day_not_a_written_number)",
+     "FAIL: test_the_line_on_the_next_signals_follows_the_state_after_the_day (test_notice_01_texts.NoSignal.test_the_line_on_the_next_signals_follows_the_state_after_the_day)",
+     "FAIL: test_the_body_and_the_after_value_of_the_detail_agree_on_every_day_with_a_record (test_notice_01_texts.ReadyLines.test_the_body_and_the_after_value_of_the_detail_agree_on_every_day_with_a_record)"
+    ]
+   }
+  ],
+  "sec": 48.4
+ },
+ {
+  "name": "R06 detail: UNCONFIRMED written as 成立",
+  "status": "DETECTED",
+  "failed": [
+   {
+    "suite": "v2_notice",
+    "n": 1,
+    "first": [
+     "FAIL: test_a_reference_day_says_reference_in_the_detail_and_never_that_it_holds (test_notice_01_texts.ReadyLines.test_a_reference_day_says_reference_in_the_detail_and_never_that_it_holds)"
+    ]
+   }
+  ],
+  "sec": 48.8
+ },
+ {
+  "name": "R11 gap note loses the sessions",
+  "status": "DETECTED",
+  "failed": [
+   {
+    "suite": "v2_notice",
+    "n": 1,
+    "first": [
+     "FAIL: test_a_morning_with_a_gap_has_the_gap_lines_above_the_separator (test_notice_01_texts.EndToEnd.test_a_morning_with_a_gap_has_the_gap_lines_above_the_separator)"
+    ]
+   }
+  ],
+  "sec": 50.9
+ },
+ {
+  "name": "R18 after: armed from before, streak from after",
+  "status": "DETECTED",
+  "failed": [
+   {
+    "suite": "v2_notice",
+    "n": 4,
+    "first": [
+     "FAIL: test_the_before_and_after_come_from_the_judgment_and_the_state_after_the_day (test_notice_01_texts.ReadyLines.test_the_before_and_after_come_from_the_judgment_and_the_state_after_the_day)",
+     "FAIL: test_the_body_and_the_after_value_of_the_detail_agree_on_every_day_with_a_record (test_notice_01_texts.ReadyLines.test_the_body_and_the_after_value_of_the_detail_agree_on_every_day_with_a_record)",
+     "FAIL: test_the_third_day_makes_it_ready_after_the_day (test_notice_01_texts.ReadyLines.test_the_third_day_makes_it_ready_after_the_day)"
+    ]
+   }
+  ],
+  "sec": 52.3
+ },
+ {
+  "name": "R19 after: streak from before, armed from after",
+  "status": "DETECTED",
+  "failed": [
+   {
+    "suite": "v2_notice",
+    "n": 4,
+    "first": [
+     "FAIL: test_one_day_of_30_or_more_counts_up_in_the_state_after_the_day (test_notice_01_texts.ReadyLines.test_one_day_of_30_or_more_counts_up_in_the_state_after_the_day)",
+     "FAIL: test_the_before_and_after_come_from_the_judgment_and_the_state_after_the_day (test_notice_01_texts.ReadyLines.test_the_before_and_after_come_from_the_judgment_and_the_state_after_the_day)",
+     "FAIL: test_the_body_and_the_after_value_of_the_detail_agree_on_every_day_with_a_record (test_notice_01_texts.ReadyLines.test_the_body_and_the_after_value_of_the_detail_agree_on_every_day_with_a_record)"
+    ]
+   }
+  ],
+  "sec": 54.4
+ },
+ {
+  "name": "R20 after shown only when the state changed",
+  "status": "DETECTED",
+  "failed": [
+   {
+    "suite": "v2_notice",
+    "n": 4,
+    "first": [
+     "ERROR: test_the_body_and_the_after_value_of_the_detail_agree_on_every_day_with_a_record (test_notice_01_texts.ReadyLines.test_the_body_and_the_after_value_of_the_detail_agree_on_every_day_with_a_record)",
+     "FAIL: test_the_detail_names_the_rules_in_plain_words (test_notice_01_texts.Detail.test_the_detail_names_the_rules_in_plain_words)",
+     "FAIL: test_the_before_and_after_come_from_the_judgment_and_the_state_after_the_day (test_notice_01_texts.ReadyLines.test_the_before_and_after_come_from_the_judgment_and_the_state_after_the_day)"
+    ]
+   }
+  ],
+  "sec": 53.6
+ },
+ {
+  "name": "R21 F&G-less day: the before value dropped too",
+  "status": "DETECTED",
+  "failed": [
+   {
+    "suite": "v2_notice",
+    "n": 2,
+    "first": [
+     "FAIL: test_a_morning_without_the_f_and_g_has_no_state_after_the_day (test_notice_01_texts.ReadyLines.test_a_morning_without_the_f_and_g_has_no_state_after_the_day)",
+     "FAIL: test_the_new_texts (test_notice_01_texts.RealDays.test_the_new_texts)"
+    ]
+   }
+  ],
+  "sec": 52.3
+ }
+]

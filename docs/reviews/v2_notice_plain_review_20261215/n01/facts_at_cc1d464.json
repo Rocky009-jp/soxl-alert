@@ -1,0 +1,529 @@
+{
+ "error": {
+  "first": {
+   "claims": {
+    "2026-03-04-error.claim.json": [
+     "error",
+     "2026-03-04",
+     null,
+     "unexpected_error",
+     null
+    ]
+   },
+   "history": {
+    "history.json": "707a9b8381df69b87c4f7ddec5031a4885483c1d81c6aac54bbde4deacaa44b2"
+   },
+   "outbox": [
+    "2026-03-04-error.claim.json",
+    "2026-03-04-error.result.json"
+   ],
+   "raised": "ZeroDivisionError",
+   "sent": 1
+  }
+ },
+ "gap": {
+  "first": {
+   "claims": {
+    "2026-03-05-morning.claim.json": [
+     "morning",
+     "2026-03-05",
+     "DONE",
+     null,
+     null
+    ]
+   },
+   "history": {
+    "history.json": "8f42db920ebe3e87968bfd522b18f3f442591ecb0c20f240898c95ea34950bda"
+   },
+   "job": [
+    "DONE",
+    "morning",
+    "2026-03-05",
+    "SENT",
+    "SENT",
+    null,
+    null,
+    0
+   ],
+   "outbox": [
+    "2026-03-05-morning.claim.json",
+    "2026-03-05-morning.result.json"
+   ],
+   "report": [
+    "DONE",
+    0,
+    "2026-03-05",
+    "PREPARED",
+    null,
+    null,
+    null,
+    null,
+    "8f42db920ebe3e87968bfd522b18f3f442591ecb0c20f240898c95ea34950bda",
+    [
+     [
+      "2026-03-03",
+      "PREPARED",
+      false,
+      []
+     ],
+     [
+      "2026-03-05",
+      "PREPARED",
+      true,
+      [
+       "2026-03-04"
+      ]
+     ]
+    ]
+   ],
+   "sent": 1
+  },
+  "second": {
+   "claims": {
+    "2026-03-05-morning.claim.json": [
+     "morning",
+     "2026-03-05",
+     "DONE",
+     null,
+     null
+    ]
+   },
+   "history": {
+    "history.json": "8f42db920ebe3e87968bfd522b18f3f442591ecb0c20f240898c95ea34950bda"
+   },
+   "job": [
+    "DONE",
+    "morning",
+    "2026-03-05",
+    "SKIPPED_CLAIMED",
+    null,
+    "SENT",
+    null,
+    0
+   ],
+   "outbox": [
+    "2026-03-05-morning.claim.json",
+    "2026-03-05-morning.result.json"
+   ],
+   "report": [
+    "DONE",
+    0,
+    "2026-03-05",
+    "ALREADY_APPLIED",
+    null,
+    null,
+    null,
+    null,
+    "8f42db920ebe3e87968bfd522b18f3f442591ecb0c20f240898c95ea34950bda",
+    []
+   ],
+   "sent": 1
+  }
+ },
+ "no_record": {
+  "first": {
+   "claims": {
+    "2026-03-05-morning.claim.json": [
+     "morning",
+     "2026-03-05",
+     "DONE",
+     null,
+     null
+    ]
+   },
+   "history": {
+    "history.json": "b4b2aa45ff380911cc7bd28616dc8dee1a207c9989cb19f636a91573de998547"
+   },
+   "job": [
+    "DONE",
+    "morning",
+    "2026-03-05",
+    "SENT",
+    "SENT",
+    null,
+    null,
+    0
+   ],
+   "outbox": [
+    "2026-03-05-morning.claim.json",
+    "2026-03-05-morning.result.json"
+   ],
+   "report": [
+    "DONE",
+    0,
+    "2026-03-05",
+    "NO_COMMIT",
+    null,
+    null,
+    null,
+    null,
+    "b4b2aa45ff380911cc7bd28616dc8dee1a207c9989cb19f636a91573de998547",
+    [
+     [
+      "2026-03-03",
+      "PREPARED",
+      false,
+      []
+     ],
+     [
+      "2026-03-04",
+      "PREPARED",
+      false,
+      []
+     ]
+    ]
+   ],
+   "sent": 1
+  },
+  "second": {
+   "claims": {
+    "2026-03-05-morning.claim.json": [
+     "morning",
+     "2026-03-05",
+     "DONE",
+     null,
+     null
+    ]
+   },
+   "history": {
+    "history.json": "b4b2aa45ff380911cc7bd28616dc8dee1a207c9989cb19f636a91573de998547"
+   },
+   "job": [
+    "DONE",
+    "morning",
+    "2026-03-05",
+    "SKIPPED_CLAIMED",
+    null,
+    "SENT",
+    null,
+    0
+   ],
+   "outbox": [
+    "2026-03-05-morning.claim.json",
+    "2026-03-05-morning.result.json"
+   ],
+   "report": [
+    "DONE",
+    0,
+    "2026-03-05",
+    "NO_COMMIT",
+    null,
+    null,
+    null,
+    null,
+    "b4b2aa45ff380911cc7bd28616dc8dee1a207c9989cb19f636a91573de998547",
+    []
+   ],
+   "sent": 1
+  }
+ },
+ "no_signal": {
+  "first": {
+   "claims": {
+    "2026-03-05-morning.claim.json": [
+     "morning",
+     "2026-03-05",
+     "DONE",
+     null,
+     null
+    ]
+   },
+   "history": {
+    "history.json": "b02dc078189fa119cb870fa5f1c8490c352cd02088c51676ab6cde8e262b1fc8"
+   },
+   "job": [
+    "DONE",
+    "morning",
+    "2026-03-05",
+    "SENT",
+    "SENT",
+    null,
+    null,
+    0
+   ],
+   "outbox": [
+    "2026-03-05-morning.claim.json",
+    "2026-03-05-morning.result.json"
+   ],
+   "report": [
+    "DONE",
+    0,
+    "2026-03-05",
+    "PREPARED",
+    null,
+    null,
+    null,
+    null,
+    "b02dc078189fa119cb870fa5f1c8490c352cd02088c51676ab6cde8e262b1fc8",
+    [
+     [
+      "2026-03-03",
+      "PREPARED",
+      false,
+      []
+     ],
+     [
+      "2026-03-04",
+      "PREPARED",
+      false,
+      []
+     ],
+     [
+      "2026-03-05",
+      "PREPARED",
+      false,
+      []
+     ]
+    ]
+   ],
+   "sent": 1
+  },
+  "second": {
+   "claims": {
+    "2026-03-05-morning.claim.json": [
+     "morning",
+     "2026-03-05",
+     "DONE",
+     null,
+     null
+    ]
+   },
+   "history": {
+    "history.json": "b02dc078189fa119cb870fa5f1c8490c352cd02088c51676ab6cde8e262b1fc8"
+   },
+   "job": [
+    "DONE",
+    "morning",
+    "2026-03-05",
+    "SKIPPED_CLAIMED",
+    null,
+    "SENT",
+    null,
+    0
+   ],
+   "outbox": [
+    "2026-03-05-morning.claim.json",
+    "2026-03-05-morning.result.json"
+   ],
+   "report": [
+    "DONE",
+    0,
+    "2026-03-05",
+    "ALREADY_APPLIED",
+    null,
+    null,
+    null,
+    null,
+    "b02dc078189fa119cb870fa5f1c8490c352cd02088c51676ab6cde8e262b1fc8",
+    []
+   ],
+   "sent": 1
+  }
+ },
+ "stale": {
+  "first": {
+   "claims": {
+    "2026-03-06-halt.claim.json": [
+     "halt",
+     "2026-03-06",
+     "STALE",
+     "run_session_unconfirmed",
+     null
+    ]
+   },
+   "history": {
+    "history.json": "1b568310c27ea39bd906718aacebfe5959d4e037c5bbc2122bf30dad0809ec5a"
+   },
+   "job": [
+    "STALE",
+    "halt",
+    "2026-03-06",
+    "SENT",
+    "SENT",
+    null,
+    "run_session_unconfirmed",
+    1
+   ],
+   "outbox": [
+    "2026-03-06-halt.claim.json",
+    "2026-03-06-halt.result.json"
+   ],
+   "report": [
+    "STALE",
+    1,
+    "2026-03-06",
+    null,
+    "run_session_unconfirmed",
+    "sessions",
+    null,
+    "2026-03-06",
+    "1b568310c27ea39bd906718aacebfe5959d4e037c5bbc2122bf30dad0809ec5a",
+    [
+     [
+      "2026-03-03",
+      "PREPARED",
+      false,
+      []
+     ],
+     [
+      "2026-03-04",
+      "PREPARED",
+      false,
+      []
+     ],
+     [
+      "2026-03-05",
+      "PREPARED",
+      false,
+      []
+     ]
+    ]
+   ],
+   "sent": 1
+  },
+  "second": {
+   "claims": {
+    "2026-03-06-halt.claim.json": [
+     "halt",
+     "2026-03-06",
+     "STALE",
+     "run_session_unconfirmed",
+     null
+    ]
+   },
+   "history": {
+    "history.json": "1b568310c27ea39bd906718aacebfe5959d4e037c5bbc2122bf30dad0809ec5a"
+   },
+   "job": [
+    "STALE",
+    "halt",
+    "2026-03-06",
+    "SKIPPED_CLAIMED",
+    null,
+    "SENT",
+    "run_session_unconfirmed",
+    1
+   ],
+   "outbox": [
+    "2026-03-06-halt.claim.json",
+    "2026-03-06-halt.result.json"
+   ],
+   "report": [
+    "STALE",
+    1,
+    "2026-03-06",
+    null,
+    "run_session_unconfirmed",
+    "sessions",
+    null,
+    "2026-03-06",
+    "1b568310c27ea39bd906718aacebfe5959d4e037c5bbc2122bf30dad0809ec5a",
+    []
+   ],
+   "sent": 1
+  }
+ },
+ "trend": {
+  "first": {
+   "claims": {
+    "2026-03-05-morning.claim.json": [
+     "morning",
+     "2026-03-05",
+     "DONE",
+     null,
+     null
+    ]
+   },
+   "history": {
+    "history.json": "d11cbf1632a19712d3d6054e77db740ba47c7d1b9e5c87aa7b56e7de1749f0cc"
+   },
+   "job": [
+    "DONE",
+    "morning",
+    "2026-03-05",
+    "SENT",
+    "SENT",
+    null,
+    null,
+    0
+   ],
+   "outbox": [
+    "2026-03-05-morning.claim.json",
+    "2026-03-05-morning.result.json"
+   ],
+   "report": [
+    "DONE",
+    0,
+    "2026-03-05",
+    "PREPARED",
+    null,
+    null,
+    null,
+    null,
+    "d11cbf1632a19712d3d6054e77db740ba47c7d1b9e5c87aa7b56e7de1749f0cc",
+    [
+     [
+      "2026-03-03",
+      "PREPARED",
+      false,
+      []
+     ],
+     [
+      "2026-03-04",
+      "PREPARED",
+      false,
+      []
+     ],
+     [
+      "2026-03-05",
+      "PREPARED",
+      false,
+      []
+     ]
+    ]
+   ],
+   "sent": 1
+  },
+  "second": {
+   "claims": {
+    "2026-03-05-morning.claim.json": [
+     "morning",
+     "2026-03-05",
+     "DONE",
+     null,
+     null
+    ]
+   },
+   "history": {
+    "history.json": "d11cbf1632a19712d3d6054e77db740ba47c7d1b9e5c87aa7b56e7de1749f0cc"
+   },
+   "job": [
+    "DONE",
+    "morning",
+    "2026-03-05",
+    "SKIPPED_CLAIMED",
+    null,
+    "SENT",
+    null,
+    0
+   ],
+   "outbox": [
+    "2026-03-05-morning.claim.json",
+    "2026-03-05-morning.result.json"
+   ],
+   "report": [
+    "DONE",
+    0,
+    "2026-03-05",
+    "ALREADY_APPLIED",
+    null,
+    null,
+    null,
+    null,
+    "d11cbf1632a19712d3d6054e77db740ba47c7d1b9e5c87aa7b56e7de1749f0cc",
+    []
+   ],
+   "sent": 1
+  }
+ }
+}

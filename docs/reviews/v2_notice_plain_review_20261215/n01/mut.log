@@ -1,0 +1,8 @@
+R00 control (comment only) SURVIVED []
+R02 ready line from the state before D DETECTED [('v2_notice', 3)]
+R06 detail: UNCONFIRMED written as 成立 DETECTED [('v2_notice', 1)]
+R11 gap note loses the sessions DETECTED [('v2_notice', 1)]
+R18 after: armed from before, streak from after DETECTED [('v2_notice', 4)]
+R19 after: streak from before, armed from after DETECTED [('v2_notice', 4)]
+R20 after shown only when the state changed DETECTED [('v2_notice', 4)]
+R21 F&G-less day: the before value dropped too DETECTED [('v2_notice', 2)]
