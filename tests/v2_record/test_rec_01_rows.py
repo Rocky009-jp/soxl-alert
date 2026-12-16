@@ -180,12 +180,18 @@ class Effective(unittest.TestCase):
 
     def test_only_the_effective_applies_after_the_start(self):
         events = [{"kind": "GENESIS", "d": None}, apply_event("2026-11-05"), apply_event("2026-11-06"),
-                  apply_event("2026-11-09"), {"kind": "RECOVERY_RESTORE"}, apply_event("2026-11-09"),
-                  apply_event("2026-11-10")]
-        events[3]["event_hash"], events[5]["event_hash"] = "1" * 64, "2" * 64
-        got = RW.effective_applies(events, self.Check((0, 1, 2, 4, 5, 6)), "2026-11-05")
-        self.assertEqual(sorted(got), ["2026-11-06", "2026-11-09", "2026-11-10"])
+                  apply_event("2026-11-09"), apply_event("2026-11-08"), {"kind": "RECOVERY_RESTORE"},
+                  apply_event("2026-11-09"), apply_event("2026-11-10")]
+        events[3]["event_hash"], events[6]["event_hash"] = "1" * 64, "2" * 64
+        got = RW.effective_applies(events, self.Check((0, 1, 2, 5, 6, 7)), "2026-11-05")
+        self.assertEqual(sorted(got), ["2026-11-06", "2026-11-09", "2026-11-10"])   # 11-08 is only superseded
         self.assertEqual(got["2026-11-09"]["event_hash"], "2" * 64)     # seq 3 is superseded
+
+    def test_a_superseded_apply_after_its_replacement_is_still_left_out(self):
+        events = [{"kind": "GENESIS", "d": None}, apply_event("2026-11-09"), apply_event("2026-11-09")]
+        events[1]["event_hash"], events[2]["event_hash"] = "1" * 64, "2" * 64
+        got = RW.effective_applies(events, self.Check((0, 1)), "2026-11-05")
+        self.assertEqual(got["2026-11-09"]["event_hash"], "1" * 64)
 
 
 if __name__ == "__main__":
