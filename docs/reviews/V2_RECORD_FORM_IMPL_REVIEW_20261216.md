@@ -132,4 +132,4 @@ Rocky さん（2026-12-16T02:18:27Z）：「推奨通り進めてください。
 
 - 足したのは、資料ブランチ `docs/v2-record-form-impl-review-20261216`（`docs/v2-record-form-20261216` の e36199f から）のこの記録と、`docs/reviews/v2_record_form_impl_review_20261216/`（全件試験のログ4つ、`mutate_rev.py`・`rev_mut.json`・`rev_mut.log`、`prop_core.py`・`exp1.py`・`exp2.py`・`exp3.py`、開始時と push 後のリモート参照の数）。写しは共有フォルダ `reviews/`。
 - コード・試験・実装ブランチ・main は変えていない。PR なし。非公開リポジトリ・Actions・秘密・Google・Discord には触れていない。
-- リモート参照：開始時 147 行。push の後は 148 行（増えたのはこの記録のブランチの1行だけ）であることを push の後に確かめ、`refs_after.txt` に数を残す。
+- リモート参照：開始時 147 行、記録のコミット `4a0b393` の push の後 148 行。増えたのはこの記録のブランチの1行だけで、ほかの行は同じ（`git ls-remote` の前後を比べた。数は `refs_start_count.txt`・`refs_after_count.txt`）。
