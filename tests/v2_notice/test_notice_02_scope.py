@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "v2_scope_chain"))
 import sc_helpers as C  # noqa: E402  (read-only Git helpers of the range tests)
 
 START = "090dfcee60472f75acd4eb3f253e1d34e3b0cf04"
-END = None          # not accepted yet; the next stage replaces None with the accepted final commit
+END = "d706083391261e9ffd18afa64732bbc8c545ca15"   # accepted (receipt 97fa378); frozen when the Google Form record began
 REV = END or "HEAD"
 
 NEW_DIR = "tests/v2_notice/"
