@@ -1,0 +1,40 @@
+X01 NOT_DETECTED - | a float close is read as its binary value, not its text
+X02 DETECTED v2_sell | the shown close is cut off (30.70 for 30.7099...)
+X03 DETECTED v2_sell | no upper end of the digit check
+X04 DETECTED v2_sell | FLAT shows the day of the report, not of the sale
+X05 DETECTED v2_sell | the hour of the report loses its zero
+X06 DETECTED v2_sell | a morning without D is judged
+X07 DETECTED v2_sell | a byte order mark makes the file unreadable
+X08 DETECTED v2_sell | an avg_cost row may hold a sold date
+X09 DETECTED v2_sell | a sold_all row may hold a price
+X10 DETECTED v2_sell | a row of blank cells is a wrong row
+X11 DETECTED v2_sell | any record_id
+X12 DETECTED v2_sell | any ISO time (seconds, another offset, no offset)
+X13 DETECTED v2_sell | spaces around a cell are not accepted
+X14 DETECTED v2_sell | an unknown kind reads as multiple
+X15 DETECTED v2_sell | a sold date that is no calendar day (02-30)
+X16 DETECTED v2_sell | kind 3 loses the ratio in brackets under a sale
+X17 DETECTED v2_sell | kind 4 has no request to report
+X18 DETECTED v2_sell | kind 5 says 'if you sell, pass' though it has no signal
+X19 DETECTED v2_sell | the buy sentence stays as a second bold line
+X20 DETECTED v2_sell | the heading has the buy conclusion first
+X21 DETECTED v2_sell | the request comes before the sale line
+X22 DETECTED v2_sell | MET does not ask for the report of the sale
+X23 NOT_DETECTED - | the words of the width swapped
+X24 DETECTED v2_sell | a wrong sell argument is not refused
+X25 DETECTED v2_sell/v2_notice | the HALT line is not the last one
+X26 DETECTED v2_sell | MET says to sell without 'if you sell'
+X27 DETECTED v2_sell | the no-loss sentence is gone
+X28 NOT_DETECTED - | the job does not reset the sale of an unjudged day (compose still hides it)
+X29 DETECTED v2_sell | only two kinds of error of the sale are caught
+X30 DETECTED v2_sell | only a held position reaches the notice
+X31 NOT_DETECTED - | the record says NONE for a morning without a position object
+X32 DETECTED v2_sell | position.csv is read at the market commit
+X33 NOT_DETECTED - | an input error morning records no sale state
+X34 NOT_DETECTED - | (control) one more record line
+X35 DETECTED v2_sell | a trend day is carried as kind 1
+X36 DETECTED v2_notice | the ratio in brackets moves inside the bold
+X37 DETECTED v2_sell | kind 4 is carried as kind 5
+X38 NOT_DETECTED - | a report that is not DONE may carry a close
+X39 NOT_DETECTED - | (control) no change of behaviour expected: normalize b
+X40 DETECTED v2_sell | trailing zeros are not counted as reported digits (25.40 -> 0.1)

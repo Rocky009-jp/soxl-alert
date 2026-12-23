@@ -1,0 +1,7 @@
+judged 172614 differences 0 {'MET': 50367, 'BOUNDARY': 56607, 'NOT_MET': 43086, 'UNREADABLE': 22554}
+meaning checked 40000 no false MET, no false NOT_MET
+not judged: ok;  repr hides the price: SellResult(state=MET, record_id=r, reason=None) Position(state=HOLD, record_id=None, reason=None)
+   25.40 fee_unknown unknown 30.71 MET 1.209 30.48 30.71
+   25.59 fee_unknown unknown 30.71 BOUNDARY 1.200 30.71 30.71
+   40.00 fee_unknown unknown 30.71 NOT_MET 0.767 48.00 30.71
+   25.59 fee_included unknown 30.714 BOUNDARY 1.200 30.71 30.71

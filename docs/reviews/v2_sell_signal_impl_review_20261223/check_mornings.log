@@ -1,0 +1,23 @@
+   note: without a position object the notice has no sale line, yet its detail points at one: True
+ok    a: no file adds one line before the notes/separator and one at the very end, nothing else moves
+ok    a: the detail of the old notice says where the sale is judged
+ok    b: MET leaves the history, the outbox key, the delivery and the exit code alone
+ok    b: MET keeps every line of the buy side in its order
+ok    b: BOUNDARY leaves the history, the outbox key, the delivery and the exit code alone
+ok    b: BOUNDARY keeps every line of the buy side in its order
+ok    b: NOT_MET leaves the history, the outbox key, the delivery and the exit code alone
+ok    b: NOT_MET keeps every line of the buy side in its order
+ok    b: FLAT leaves the history, the outbox key, the delivery and the exit code alone
+ok    b: FLAT keeps every line of the buy side in its order
+ok    b: MULTIPLE leaves the history, the outbox key, the delivery and the exit code alone
+ok    b: MULTIPLE keeps every line of the buy side in its order
+ok    b: UNREADABLE leaves the history, the outbox key, the delivery and the exit code alone
+ok    b: UNREADABLE keeps every line of the buy side in its order
+ok    b: NONE leaves the history, the outbox key, the delivery and the exit code alone
+ok    b: NONE keeps every line of the buy side in its order
+ok    c: a second run with a newer report sends nothing (SKIPPED_CLAIMED, exit 0)
+ok    d: no close -> DONE ['NOT_JUDGED'] ['売りのサイン：今朝は判定していません', '・売りのサイン：今朝は判定していません']
+ok    d: another definition of the close -> None ['NOT_JUDGED'] ['・売りのサイン：今朝は判定していません']
+ok    d: a wrong position object -> ['NOT_JUDGED'], the notice still goes out (exit 0)
+ok    e: a HALT morning with a position that would be MET says no sale (['NOT_JUDGED'], exit 1)
+failed: 0

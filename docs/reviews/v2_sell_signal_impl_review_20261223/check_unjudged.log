@@ -1,0 +1,10 @@
+data_error ErrorResult None met same but one last line: True
+data_error ErrorResult None boundary same but one last line: True
+data_error ErrorResult None not_met same but one last line: True
+data_error ErrorResult None none same but one last line: True
+data_error ErrorResult None unreadable same but one last line: True
+conflict ErrorResult None met same but one last line: True
+conflict ErrorResult None boundary same but one last line: True
+conflict ErrorResult None not_met same but one last line: True
+conflict ErrorResult None none same but one last line: True
+conflict ErrorResult None unreadable same but one last line: True

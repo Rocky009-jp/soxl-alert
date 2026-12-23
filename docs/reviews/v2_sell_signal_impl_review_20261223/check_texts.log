@@ -1,0 +1,60 @@
+(1) days 8640 kinds {('DayResult', 'reference'): 2124, ('DayResult', 'none'): 3852, ('DayResult', 'signal'): 504, ('DayResult', 'trend'): 1296, ('DayResult', 'no_fg_table'): 792, ('DayResult', 'no_fg_none'): 72} differences 0
+(2) composed 27072 distinct days 846 mismatches 0
+    BOUNDARY no_fg_none 144
+    BOUNDARY no_fg_table 468
+    BOUNDARY none 1656
+    BOUNDARY reference 360
+    BOUNDARY signal 288
+    BOUNDARY trend 468
+    FLAT no_fg_none 144
+    FLAT no_fg_table 468
+    FLAT none 1656
+    FLAT reference 360
+    FLAT signal 288
+    FLAT trend 468
+    MET no_fg_none 144
+    MET no_fg_table 468
+    MET none 1656
+    MET reference 360
+    MET signal 288
+    MET trend 468
+    MULTIPLE no_fg_none 144
+    MULTIPLE no_fg_table 468
+    MULTIPLE none 1656
+    MULTIPLE reference 360
+    MULTIPLE signal 288
+    MULTIPLE trend 468
+    NONE no_fg_none 144
+    NONE no_fg_table 468
+    NONE none 1656
+    NONE reference 360
+    NONE signal 288
+    NONE trend 468
+    NOT_JUDGED no_fg_none 144
+    NOT_JUDGED no_fg_table 468
+    NOT_JUDGED none 1656
+    NOT_JUDGED reference 360
+    NOT_JUDGED signal 288
+    NOT_JUDGED trend 468
+    NOT_MET no_fg_none 144
+    NOT_MET no_fg_table 468
+    NOT_MET none 1656
+    NOT_MET reference 360
+    NOT_MET signal 288
+    NOT_MET trend 468
+    UNREADABLE no_fg_none 144
+    UNREADABLE no_fg_table 468
+    UNREADABLE none 1656
+    UNREADABLE reference 360
+    UNREADABLE signal 288
+    UNREADABLE trend 468
+longest text by (sale above, kind): {(True, 'no_fg_table'): 1591, (False, 'no_fg_table'): 1289, (True, 'no_fg_none'): 990, (False, 'no_fg_none'): 712, (True, 'signal'): 1284, (False, 'signal'): 982, (True, 'reference'): 1381, (False, 'reference'): 1079, (True, 'none'): 1045, (False, 'none'): 767, (True, 'trend'): 1525, (False, 'trend'): 1205}
+detail lines:
+    ・売りのサイン（P20）：到達。報告 pos-20261214T0712、平均単価 25.40（手数料込み・丸め方は未確認のため幅を含めて判定）、終値÷単価 1.209
+    ・売りのサイン（P20）：境界。報告 pos-20261214T0712、平均単価 25.59（手数料込み・丸め方は未確認のため幅を含めて判定）、終値÷単価 1.200
+    ・売りのサイン（P20）：未達。報告 pos-20261214T0712、平均単価 40.00（手数料込み・丸め方は未確認のため幅を含めて判定）、終値÷単価 0.767
+    ・売りのサイン（P20）：平均単価の報告がありません
+    ・売りのサイン（P20）：保有なし。報告 pos-20261230T0705、全部売却 12/29
+    ・売りのサイン（P20）：判定していません（保有が複数の口座区分）。報告 pos-m
+    ・売りのサイン（P20）：判定していません（台帳が読めません。理由コード: header）
+    ・売りのサイン：今朝は判定していません

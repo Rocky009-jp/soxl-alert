@@ -1,0 +1,815 @@
+[
+ {
+  "id": "X01",
+  "file": "v2_position/judge.py",
+  "what": "a float close is read as its binary value, not its text",
+  "v2_sell": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 46 tests in 13.081s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 1.120s"
+  },
+  "status": "NOT_DETECTED"
+ },
+ {
+  "id": "X02",
+  "file": "v2_position/judge.py",
+  "what": "the shown close is cut off (30.70 for 30.7099...)",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 4,
+   "first": [
+    "FAIL: test_5_1_met_without_a_signal (test_sell_01_texts.Examples.test_5_1_met_without_a_signal)",
+    "FAIL: test_5_3_boundary (test_sell_01_texts.Examples.test_5_3_boundary)",
+    "FAIL: test_met_and_boundary_put_the_sale_above_and_the_buy_side_in_one_line (test_sell_01_texts.Table.test_met_and_boundary_put_the_sale_above_and_the_buy_side_in_one_line)"
+   ],
+   "ran": "Ran 46 tests in 13.050s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 1.108s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X03",
+  "file": "v2_position/judge.py",
+  "what": "no upper end of the digit check",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 1,
+   "first": [
+    "FAIL: test_digits_that_do_not_fit_are_unreadable (test_sell_02_judge.Thresholds.test_digits_that_do_not_fit_are_unreadable)"
+   ],
+   "ran": "Ran 46 tests in 12.547s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 1.086s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X04",
+  "file": "v2_position/judge.py",
+  "what": "FLAT shows the day of the report, not of the sale",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 2,
+   "first": [
+    "FAIL: test_the_detail_ends_with_the_line_of_the_state (test_sell_01_texts.Table.test_the_detail_ends_with_the_line_of_the_state)",
+    "FAIL: test_the_other_states_keep_the_notice_and_add_one_line (test_sell_01_texts.Table.test_the_other_states_keep_the_notice_and_add_one_line)"
+   ],
+   "ran": "Ran 46 tests in 12.547s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 1.131s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X05",
+  "file": "v2_position/judge.py",
+  "what": "the hour of the report loses its zero",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 5,
+   "first": [
+    "FAIL: test_5_1_met_without_a_signal (test_sell_01_texts.Examples.test_5_1_met_without_a_signal)",
+    "FAIL: test_5_3_boundary (test_sell_01_texts.Examples.test_5_3_boundary)",
+    "FAIL: test_met_and_boundary_put_the_sale_above_and_the_buy_side_in_one_line (test_sell_01_texts.Table.test_met_and_boundary_put_the_sale_above_and_the_buy_side_in_one_line)"
+   ],
+   "ran": "Ran 46 tests in 11.074s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 0.993s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X06",
+  "file": "v2_position/judge.py",
+  "what": "a morning without D is judged",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 1,
+   "first": [
+    "FAIL: test_a_close_that_is_missing_or_of_another_definition_is_not_judged (test_sell_02_judge.Thresholds.test_a_close_that_is_missing_or_of_another_definition_is_not_judged)"
+   ],
+   "ran": "Ran 46 tests in 11.050s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 0.969s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X07",
+  "file": "v2_position/ledger.py",
+  "what": "a byte order mark makes the file unreadable",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 1,
+   "first": [
+    "FAIL: test_the_byte_order_mark_and_spaces_are_accepted (test_sell_03_ledger.Reading.test_the_byte_order_mark_and_spaces_are_accepted)"
+   ],
+   "ran": "Ran 46 tests in 11.795s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 1.031s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X08",
+  "file": "v2_position/ledger.py",
+  "what": "an avg_cost row may hold a sold date",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 1,
+   "first": [
+    "FAIL: test_every_wrong_row_or_header_makes_the_whole_file_unreadable (test_sell_03_ledger.Reading.test_every_wrong_row_or_header_makes_the_whole_file_unreadable)"
+   ],
+   "ran": "Ran 46 tests in 11.671s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 0.996s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X09",
+  "file": "v2_position/ledger.py",
+  "what": "a sold_all row may hold a price",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 1,
+   "first": [
+    "FAIL: test_every_wrong_row_or_header_makes_the_whole_file_unreadable (test_sell_03_ledger.Reading.test_every_wrong_row_or_header_makes_the_whole_file_unreadable)"
+   ],
+   "ran": "Ran 46 tests in 10.786s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 0.927s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X10",
+  "file": "v2_position/ledger.py",
+  "what": "a row of blank cells is a wrong row",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 1,
+   "first": [
+    "FAIL: test_no_file_and_no_row_are_none (test_sell_03_ledger.Reading.test_no_file_and_no_row_are_none)"
+   ],
+   "ran": "Ran 46 tests in 10.620s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 0.916s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X11",
+  "file": "v2_position/ledger.py",
+  "what": "any record_id",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 1,
+   "first": [
+    "FAIL: test_every_wrong_row_or_header_makes_the_whole_file_unreadable (test_sell_03_ledger.Reading.test_every_wrong_row_or_header_makes_the_whole_file_unreadable)"
+   ],
+   "ran": "Ran 46 tests in 12.902s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 1.405s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X12",
+  "file": "v2_position/ledger.py",
+  "what": "any ISO time (seconds, another offset, no offset)",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 1,
+   "first": [
+    "FAIL: test_every_wrong_row_or_header_makes_the_whole_file_unreadable (test_sell_03_ledger.Reading.test_every_wrong_row_or_header_makes_the_whole_file_unreadable)"
+   ],
+   "ran": "Ran 46 tests in 12.818s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 1.443s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X13",
+  "file": "v2_position/ledger.py",
+  "what": "spaces around a cell are not accepted",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 1,
+   "first": [
+    "FAIL: test_the_byte_order_mark_and_spaces_are_accepted (test_sell_03_ledger.Reading.test_the_byte_order_mark_and_spaces_are_accepted)"
+   ],
+   "ran": "Ran 46 tests in 13.918s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 0.976s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X14",
+  "file": "v2_position/ledger.py",
+  "what": "an unknown kind reads as multiple",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 2,
+   "first": [
+    "FAIL: test_every_wrong_row_or_header_makes_the_whole_file_unreadable (test_sell_03_ledger.Reading.test_every_wrong_row_or_header_makes_the_whole_file_unreadable)",
+    "FAIL: test_bad_files_change_nothing_but_the_sale_line (test_sell_04_mornings.Mornings.test_bad_files_change_nothing_but_the_sale_line)"
+   ],
+   "ran": "Ran 46 tests in 13.802s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 0.894s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X15",
+  "file": "v2_position/ledger.py",
+  "what": "a sold date that is no calendar day (02-30)",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 1,
+   "first": [
+    "FAIL: test_every_wrong_row_or_header_makes_the_whole_file_unreadable (test_sell_03_ledger.Reading.test_every_wrong_row_or_header_makes_the_whole_file_unreadable)"
+   ],
+   "ran": "Ran 46 tests in 13.053s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 1.015s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X16",
+  "file": "v2_notify/compose.py",
+  "what": "kind 3 loses the ratio in brackets under a sale",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 1,
+   "first": [
+    "FAIL: test_met_and_boundary_put_the_sale_above_and_the_buy_side_in_one_line (test_sell_01_texts.Table.test_met_and_boundary_put_the_sale_above_and_the_buy_side_in_one_line)"
+   ],
+   "ran": "Ran 46 tests in 12.809s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 0.985s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X17",
+  "file": "v2_notify/compose.py",
+  "what": "kind 4 has no request to report",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 2,
+   "first": [
+    "FAIL: test_met_and_boundary_put_the_sale_above_and_the_buy_side_in_one_line (test_sell_01_texts.Table.test_met_and_boundary_put_the_sale_above_and_the_buy_side_in_one_line)",
+    "FAIL: test_the_other_states_keep_the_notice_and_add_one_line (test_sell_01_texts.Table.test_the_other_states_keep_the_notice_and_add_one_line)"
+   ],
+   "ran": "Ran 46 tests in 12.020s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 1.102s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X18",
+  "file": "v2_notify/compose.py",
+  "what": "kind 5 says 'if you sell, pass' though it has no signal",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 1,
+   "first": [
+    "FAIL: test_met_and_boundary_put_the_sale_above_and_the_buy_side_in_one_line (test_sell_01_texts.Table.test_met_and_boundary_put_the_sale_above_and_the_buy_side_in_one_line)"
+   ],
+   "ran": "Ran 46 tests in 12.060s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 1.062s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X19",
+  "file": "v2_notify/compose.py",
+  "what": "the buy sentence stays as a second bold line",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 3,
+   "first": [
+    "FAIL: test_5_1_met_without_a_signal (test_sell_01_texts.Examples.test_5_1_met_without_a_signal)",
+    "FAIL: test_5_2_met_with_a_signal (test_sell_01_texts.Examples.test_5_2_met_with_a_signal)",
+    "FAIL: test_met_and_boundary_put_the_sale_above_and_the_buy_side_in_one_line (test_sell_01_texts.Table.test_met_and_boundary_put_the_sale_above_and_the_buy_side_in_one_line)"
+   ],
+   "ran": "Ran 46 tests in 11.881s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 0.967s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X20",
+  "file": "v2_notify/compose.py",
+  "what": "the heading has the buy conclusion first",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 4,
+   "first": [
+    "FAIL: test_5_1_met_without_a_signal (test_sell_01_texts.Examples.test_5_1_met_without_a_signal)",
+    "FAIL: test_5_2_met_with_a_signal (test_sell_01_texts.Examples.test_5_2_met_with_a_signal)",
+    "FAIL: test_5_3_boundary (test_sell_01_texts.Examples.test_5_3_boundary)"
+   ],
+   "ran": "Ran 46 tests in 11.856s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 0.964s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X21",
+  "file": "v2_notify/compose.py",
+  "what": "the request comes before the sale line",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 1,
+   "first": [
+    "FAIL: test_the_other_states_keep_the_notice_and_add_one_line (test_sell_01_texts.Table.test_the_other_states_keep_the_notice_and_add_one_line)"
+   ],
+   "ran": "Ran 46 tests in 17.836s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 1.532s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X22",
+  "file": "v2_notify/compose.py",
+  "what": "MET does not ask for the report of the sale",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 2,
+   "first": [
+    "FAIL: test_5_1_met_without_a_signal (test_sell_01_texts.Examples.test_5_1_met_without_a_signal)",
+    "FAIL: test_met_and_boundary_put_the_sale_above_and_the_buy_side_in_one_line (test_sell_01_texts.Table.test_met_and_boundary_put_the_sale_above_and_the_buy_side_in_one_line)"
+   ],
+   "ran": "Ran 46 tests in 17.677s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 1.588s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X23",
+  "file": "v2_notify/compose.py",
+  "what": "the words of the width swapped",
+  "v2_sell": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 46 tests in 16.483s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 1.417s"
+  },
+  "status": "NOT_DETECTED"
+ },
+ {
+  "id": "X24",
+  "file": "v2_notify/compose.py",
+  "what": "a wrong sell argument is not refused",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 1,
+   "first": [
+    "ERROR: test_a_wrong_sell_argument_is_refused (test_sell_01_texts.Table.test_a_wrong_sell_argument_is_refused)"
+   ],
+   "ran": "Ran 46 tests in 16.328s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 1.355s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X25",
+  "file": "v2_notify/compose.py",
+  "what": "the HALT line is not the last one",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 2,
+   "first": [
+    "FAIL: test_the_halt_and_the_error_always_say_it (test_sell_01_texts.Table.test_the_halt_and_the_error_always_say_it)",
+    "FAIL: test_a_halt_and_an_error_say_that_no_sale_was_judged (test_sell_04_mornings.Mornings.test_a_halt_and_an_error_say_that_no_sale_was_judged)"
+   ],
+   "ran": "Ran 46 tests in 17.473s"
+  },
+  "v2_notice": {
+   "exit": 1,
+   "failed": 1,
+   "first": [
+    "FAIL: test_a_halt_is_made_from_the_code_and_names_the_plain_reason (test_notice_01_texts.NotJudged.test_a_halt_is_made_from_the_code_and_names_the_plain_reason)"
+   ],
+   "ran": "Ran 83 tests in 1.580s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X26",
+  "file": "v2_notify/compose.py",
+  "what": "MET says to sell without 'if you sell'",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 2,
+   "first": [
+    "FAIL: test_5_1_met_without_a_signal (test_sell_01_texts.Examples.test_5_1_met_without_a_signal)",
+    "FAIL: test_met_and_boundary_put_the_sale_above_and_the_buy_side_in_one_line (test_sell_01_texts.Table.test_met_and_boundary_put_the_sale_above_and_the_buy_side_in_one_line)"
+   ],
+   "ran": "Ran 46 tests in 17.408s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 1.613s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X27",
+  "file": "v2_notify/compose.py",
+  "what": "the no-loss sentence is gone",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 3,
+   "first": [
+    "FAIL: test_5_1_met_without_a_signal (test_sell_01_texts.Examples.test_5_1_met_without_a_signal)",
+    "FAIL: test_5_3_boundary (test_sell_01_texts.Examples.test_5_3_boundary)",
+    "FAIL: test_met_and_boundary_put_the_sale_above_and_the_buy_side_in_one_line (test_sell_01_texts.Table.test_met_and_boundary_put_the_sale_above_and_the_buy_side_in_one_line)"
+   ],
+   "ran": "Ran 46 tests in 21.982s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 1.652s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X28",
+  "file": "v2_notify/job.py",
+  "what": "the job does not reset the sale of an unjudged day (compose still hides it)",
+  "v2_sell": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 46 tests in 21.405s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 1.561s"
+  },
+  "status": "NOT_DETECTED"
+ },
+ {
+  "id": "X29",
+  "file": "v2_notify/job.py",
+  "what": "only two kinds of error of the sale are caught",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 2,
+   "first": [
+    "ERROR: test_an_exception_of_the_judgment_makes_the_sale_not_judged_only (test_sell_04_mornings.Mornings.test_an_exception_of_the_judgment_makes_the_sale_not_judged_only)",
+    "ERROR: test_an_exception_of_the_words_of_the_sale_is_composed_once_again (test_sell_04_mornings.Mornings.test_an_exception_of_the_words_of_the_sale_is_composed_once_again)"
+   ],
+   "ran": "Ran 46 tests in 23.633s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 1.922s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X30",
+  "file": "v2_notify/job.py",
+  "what": "only a held position reaches the notice",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 6,
+   "first": [
+    "FAIL: test_bad_files_change_nothing_but_the_sale_line (test_sell_04_mornings.Mornings.test_bad_files_change_nothing_but_the_sale_line)",
+    "FAIL: test_every_state_leaves_the_state_of_the_morning_alone_and_exit_0 (test_sell_04_mornings.Mornings.test_every_state_leaves_the_state_of_the_morning_alone_and_exit_0)",
+    "FAIL: test_no_position_is_the_text_of_before_and_a_morning_with_no_file_adds_only_the_sale_lines (test_sell_04_mornings.Mornings.test_no_position_is_the_text_of_before_and_a_morning_with_no_file_adds_only_the_sale_lines)"
+   ],
+   "ran": "Ran 46 tests in 20.989s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 2.076s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X31",
+  "file": "v2_notify/job.py",
+  "what": "the record says NONE for a morning without a position object",
+  "v2_sell": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 46 tests in 19.729s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 1.636s"
+  },
+  "status": "NOT_DETECTED"
+ },
+ {
+  "id": "X32",
+  "file": "v2_run/entry.py",
+  "what": "position.csv is read at the market commit",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 4,
+   "first": [
+    "FAIL: test_a_dry_morning_shows_the_text_and_a_bad_file_keeps_the_morning (test_sell_05_entry.Morning.test_a_dry_morning_shows_the_text_and_a_bad_file_keeps_the_morning)",
+    "FAIL: test_a_live_morning_says_the_sale_and_its_record_holds_no_price (test_sell_05_entry.Morning.test_a_live_morning_says_the_sale_and_its_record_holds_no_price)",
+    "FAIL: test_a_morning_without_the_ledger_has_no_position_and_no_judged_sale (test_sell_05_entry.Morning.test_a_morning_without_the_ledger_has_no_position_and_no_judged_sale)"
+   ],
+   "ran": "Ran 46 tests in 20.197s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 1.620s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X33",
+  "file": "v2_run/entry.py",
+  "what": "an input error morning records no sale state",
+  "v2_sell": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 46 tests in 15.357s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 1.201s"
+  },
+  "status": "NOT_DETECTED"
+ },
+ {
+  "id": "X34",
+  "file": "v2_run/entry.py",
+  "what": "(control) one more record line",
+  "v2_sell": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 46 tests in 14.566s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 1.083s"
+  },
+  "status": "NOT_DETECTED"
+ },
+ {
+  "id": "X35",
+  "file": "v2_core/display.py",
+  "what": "a trend day is carried as kind 1",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 2,
+   "first": [
+    "FAIL: test_every_kind_of_the_buy_side_is_in_the_table (test_sell_01_texts.Table.test_every_kind_of_the_buy_side_is_in_the_table)",
+    "FAIL: test_met_and_boundary_put_the_sale_above_and_the_buy_side_in_one_line (test_sell_01_texts.Table.test_met_and_boundary_put_the_sale_above_and_the_buy_side_in_one_line)"
+   ],
+   "ran": "Ran 46 tests in 13.224s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 1.067s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X36",
+  "file": "v2_core/display.py",
+  "what": "the ratio in brackets moves inside the bold",
+  "v2_sell": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 46 tests in 12.951s"
+  },
+  "v2_notice": {
+   "exit": 1,
+   "failed": 2,
+   "first": [
+    "FAIL: test_a_confirmed_signal_is_the_only_one_that_says_a_signal_and_bolds_a_ratio (test_notice_01_texts.SignalDays.test_a_confirmed_signal_is_the_only_one_that_says_a_signal_and_bolds_a_ratio)",
+    "FAIL: test_reference_unconfirmed_is_not_said_like_a_signal (test_notice_01_texts.SignalDays.test_reference_unconfirmed_is_not_said_like_a_signal)"
+   ],
+   "ran": "Ran 83 tests in 1.145s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X37",
+  "file": "v2_core/display.py",
+  "what": "kind 4 is carried as kind 5",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 3,
+   "first": [
+    "FAIL: test_every_kind_of_the_buy_side_is_in_the_table (test_sell_01_texts.Table.test_every_kind_of_the_buy_side_is_in_the_table)",
+    "FAIL: test_met_and_boundary_put_the_sale_above_and_the_buy_side_in_one_line (test_sell_01_texts.Table.test_met_and_boundary_put_the_sale_above_and_the_buy_side_in_one_line)",
+    "FAIL: test_the_other_states_keep_the_notice_and_add_one_line (test_sell_01_texts.Table.test_the_other_states_keep_the_notice_and_add_one_line)"
+   ],
+   "ran": "Ran 46 tests in 12.354s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 1.034s"
+  },
+  "status": "DETECTED"
+ },
+ {
+  "id": "X38",
+  "file": "v2_daily_run/values.py",
+  "what": "a report that is not DONE may carry a close",
+  "v2_sell": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 46 tests in 12.380s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 1.037s"
+  },
+  "status": "NOT_DETECTED"
+ },
+ {
+  "id": "X39",
+  "file": "v2_position/judge.py",
+  "what": "(control) no change of behaviour expected: normalize b",
+  "v2_sell": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 46 tests in 14.641s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 1.169s"
+  },
+  "status": "NOT_DETECTED"
+ },
+ {
+  "id": "X40",
+  "file": "v2_position/judge.py",
+  "what": "trailing zeros are not counted as reported digits (25.40 -> 0.1)",
+  "v2_sell": {
+   "exit": 1,
+   "failed": 12,
+   "first": [
+    "FAIL: test_5_1_met_without_a_signal (test_sell_01_texts.Examples.test_5_1_met_without_a_signal)",
+    "FAIL: test_5_2_met_with_a_signal (test_sell_01_texts.Examples.test_5_2_met_with_a_signal)",
+    "FAIL: test_met_and_boundary_put_the_sale_above_and_the_buy_side_in_one_line (test_sell_01_texts.Table.test_met_and_boundary_put_the_sale_above_and_the_buy_side_in_one_line)"
+   ],
+   "ran": "Ran 46 tests in 14.821s"
+  },
+  "v2_notice": {
+   "exit": 0,
+   "failed": 0,
+   "first": [],
+   "ran": "Ran 83 tests in 1.025s"
+  },
+  "status": "DETECTED"
+ }
+]

@@ -1,0 +1,48 @@
+no file                                       NONE        -                   
+header only                                   NONE        -                   
+header, blank lines                           NONE        -                   
+one row                                       HOLD        -                   
+CRLF and BOM                                  HOLD        -                   
+no last newline                               HOLD        -                   
+spaces around cells                           HOLD        -                   
+quoted cells                                  HOLD        -                   
+observed_at = now                             HOLD        -                   
+observed_at one minute after now              UNREADABLE  future_row          
+an old row in the future of nothing, newest wins FLAT        -                   
+newer row first in the file                   FLAT        -                   
+sold then bought again                        HOLD        -                   
+multiple                                      MULTIPLE    -                   
+empty file                                    UNREADABLE  not_csv             
+not utf-8                                     UNREADABLE  not_csv             
+header in capitals                            UNREADABLE  header              
+the observations header                       UNREADABLE  header              
+yen-like price with a comma                   UNREADABLE  columns             
+full-width digits                             UNREADABLE  avg_cost_usd        
+price with a dollar sign                      UNREADABLE  avg_cost_usd        
+price 25.                                     UNREADABLE  avg_cost_usd        
+price .40                                     UNREADABLE  avg_cost_usd        
+price 1e2                                     UNREADABLE  avg_cost_usd        
+price 0.0000                                  UNREADABLE  avg_cost_usd        
+price NaN                                     UNREADABLE  avg_cost_usd        
+time with seconds                             UNREADABLE  observed_at         
+time in UTC                                   UNREADABLE  observed_at         
+time Z                                        UNREADABLE  observed_at         
+time 25:00                                    UNREADABLE  observed_at         
+date 02-30                                    UNREADABLE  observed_at         
+avg_cost with a sold date                     UNREADABLE  sold_date           
+sold_all without a date                       UNREADABLE  sold_date           
+sold_all with 02-30                           UNREADABLE  sold_date           
+sold_all with a price                         UNREADABLE  values              
+multiple with a date                          UNREADABLE  sold_date           
+kind in capitals                              UNREADABLE  kind                
+an old bad row under a good new one           UNREADABLE  avg_cost_usd        
+two rows of the same older time               HOLD        -                   
+NUL byte                                      UNREADABLE  columns             
+a cell with a line break                      UNREADABLE  record_id           
+an unclosed quote                             UNREADABLE  columns             
+a symbolic link                               UNREADABLE  not_a_file          
+a directory                                   UNREADABLE  not_a_file          
+an executable file                            HOLD        -                   
+POSITION.CSV only                             NONE        -                   
+naive now -> NOT_JUDGED | unknown commit -> UNREADABLE git | git=None -> NOT_JUDGED
+fuzz 60000: {'UNREADABLE': 57354, 'FLAT': 2581, 'HOLD': 63, 'MULTIPLE': 2} | not as expected: 0
