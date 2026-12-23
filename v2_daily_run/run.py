@@ -185,8 +185,11 @@ def _report(target_d, run, stop):
         lines = _gap_lines(run.consumed)
         message = "\n".join(lines + [render_message(run.core_result)])
         plain = plain_notice(run.core_result)._replace(notes=_plain_gap_lines(run.consumed))
+        meta = getattr(run.core_result, "series_meta", None)
         return RunReport(DONE, target_d, run.consumed, run.target_status, message, history_digest=digest,
-                         headline=ratio_headline(run.core_result), plain=plain)
+                         headline=ratio_headline(run.core_result), plain=plain,
+                         soxl_close=getattr(run.core_result, "soxl_close", None),
+                         soxl_close_definition=meta.get("soxl_close_definition") if isinstance(meta, dict) else None)
     outcome, code, field, rule, detail = stop
     return RunReport(outcome, target_d, run.consumed, run.target_status,
                      _notice(outcome, target_d, run.consumed, code, field, detail), code, field, rule, detail,

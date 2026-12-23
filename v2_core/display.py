@@ -271,15 +271,29 @@ def _profile_lines(result):
     return lines
 
 
+# The kind of the buy side of a judged day (the branch of _day_parts that was taken); compose picks its "買いの側" line by it.
+BUY_SIGNAL, BUY_TREND, BUY_REFERENCE = "signal", "trend", "reference"
+BUY_NO_FG_TABLE, BUY_NO_FG_NONE, BUY_NONE = "no_fg_table", "no_fg_none", "none"
+BUY_KINDS = (BUY_SIGNAL, BUY_TREND, BUY_REFERENCE, BUY_NO_FG_TABLE, BUY_NO_FG_NONE, BUY_NONE)
+
+
 class PlainNotice(NamedTuple):
     """The parts of a notice that a person reads (made by plain_notice, carried by RunReport.plain): the heading (one line,
     the line a phone shows), the body (what to do today and why, down to the separator), the notes (lines that appear only
     on some mornings, put between the body and the separator) and the detail (for the record, below the separator).
-    Every part is plain text; no part holds a line break inside a line."""
+    Every part is plain text; no part holds a line break inside a line. A judged day also carries the values that the heading
+    and the first lines of the body are made of, so that a sell part can be put above them without reading a text back: the
+    date label, the buy conclusion, the sentence of what to do today (without the mark and the bold), what follows the bold,
+    and the kind of the buy side. They are None (today_tail: "") for a day that could not be judged."""
     heading: str
     body: tuple
     notes: tuple
     detail: tuple
+    label: str = None
+    conclusion: str = None
+    today_text: str = None
+    today_tail: str = ""
+    buy_kind: str = None
 
 
 def date_label(d):
@@ -314,6 +328,16 @@ def _today(text, tail=""):
     return TODAY_MARK + text + "**" + tail
 
 
+class _Buy(NamedTuple):
+    """The buy side of a judged day: its kind, the heading conclusion, the sentence of today, what follows the bold, and
+    the lines of the body after the line of today."""
+    kind: str
+    conclusion: str
+    today: str
+    tail: str
+    rest: tuple
+
+
 def _signal_rule(result):
     """The rule of a day with a signal: the first MET one (CONDITION_MET) or the first UNCONFIRMED one."""
     want = RuleStatus.MET if result.run_class is RunClass.CONDITION_MET else RuleStatus.UNCONFIRMED
@@ -336,22 +360,24 @@ def _signal_parts(result, rule):
     fg, ratio = _fg(result.decision.value), rule.ratio
     if result.run_class is RunClass.CONDITION_MET:
         if rule.name == "TREND":
+            kind = BUY_TREND
             heading = "買い合図あり：利用可能資金の%d%%（条件つき）" % ratio
-            today = _today("今夜の寄付きで購入する場合、利用可能資金の%d%%が目安です。0株のとき、または全売却から3セッション以上空けた"
-                           "再参加のときだけです（手元で確かめてください）。" % ratio)
+            today = ("今夜の寄付きで購入する場合、利用可能資金の%d%%が目安です。0株のとき、または全売却から3セッション以上空けた"
+                     "再参加のときだけです（手元で確かめてください）。" % ratio)
             check = "手元で確かめること：保有株数／全売却歴／利用可能USD／未約定の注文"
             reason = "理由：F&G %s は30以上で、SOXXが200日平均より上、RSIが55を上抜けました。" % fg
         else:
+            kind = BUY_SIGNAL
             heading = "買い合図あり：利用可能資金の%d%%" % ratio
-            today = _today("今夜の寄付きで購入する場合、利用可能資金の%d%%が目安です（比率だけ。株数・金額は手元で）。" % ratio)
+            today = "今夜の寄付きで購入する場合、利用可能資金の%d%%が目安です（比率だけ。株数・金額は手元で）。" % ratio
             check = "手元で確かめること：保有株数／利用可能USD／未約定の注文"
             if rule.name == "EXFEAR":
                 reason = "理由：F&G %s で極端恐怖の帯（25未満）に入り、極端恐怖の合図が出せる状態でした。" % fg
             else:
                 reason = "理由：F&G %s が通常買いの帯（25〜29）に入り、市場側の条件が揃った最初の日で、合図が出せる状態でした。" % fg
-        return heading, (today, check, reason)
+        return _Buy(kind, heading, today, "", (check, reason))
     heading = "買い合図の可能性あり（参考・未確認）：目安 利用可能資金の%d%%" % ratio
-    today = _today("合図の前提が確認できていません。購入するかは手元で判断してください。", "（目安は利用可能資金の%d%%）" % ratio)
+    today = "合図の前提が確認できていません。購入するかは手元で判断してください。"
     if rule.name == "EXFEAR":
         reason = "理由：F&G %s は極端恐怖の帯ですが、記録の途切れのため、合図が出せる状態だったかを確認できません。" % fg
     elif rule.name == "NORMAL":
@@ -359,7 +385,7 @@ def _signal_parts(result, rule):
                   "合図が出せる状態だったかを確認できません。" % fg)
     else:
         reason = "理由：F&G %s で条件に当たりますが、前提の一部を確認できません。" % fg
-    return heading, (today, reason)
+    return _Buy(BUY_REFERENCE, heading, today, "（目安は利用可能資金の%d%%）" % ratio, (reason,))
 
 
 def _no_signal_reason(result):
@@ -416,19 +442,20 @@ FG_NOT_RECORDED = "再通知はありません。記録しないと、次の朝�
 
 
 def _day_parts(result):
-    """(heading conclusion, body lines) of a day that was judged (a DayResult)."""
+    """The buy side (a _Buy) of a day that was judged (a DayResult)."""
     if result.decision is not None and result.run_class in RATIO_SIGNAL_CLASSES:
         rule = _signal_rule(result)
         if rule is not None:
             return _signal_parts(result, rule)
     if result.decision is None and result.run_class is RunClass.WAITING_FG:
-        today = _today("F&Gを見て、下の表で判断してください。F&Gは今夜の寄付きの前までに記録してください。")
-        return "F&G未記録のため未確定", (today,) + tuple(_branch_rows(result)) + (FG_NOT_RECORDED,)
+        today = "F&Gを見て、下の表で判断してください。F&Gは今夜の寄付きの前までに記録してください。"
+        return _Buy(BUY_NO_FG_TABLE, "F&G未記録のため未確定", today, "", tuple(_branch_rows(result)) + (FG_NOT_RECORDED,))
     if result.decision is None:
-        today = _today("購入の合図はありません。F&Gは今夜の寄付きの前までに記録してください。")
-        return "買い合図なし（F&Gがどの値でも）", (today, "理由：今日は、F&Gがどの値でも買いの条件が揃いません。", FG_NOT_RECORDED)
-    today = _today("このツールからの購入の合図はありません。")
-    return "買い合図なし", (today, _no_signal_reason(result), _ready_line(result.next_state))
+        today = "購入の合図はありません。F&Gは今夜の寄付きの前までに記録してください。"
+        return _Buy(BUY_NO_FG_NONE, "買い合図なし（F&Gがどの値でも）", today, "",
+                    ("理由：今日は、F&Gがどの値でも買いの条件が揃いません。", FG_NOT_RECORDED))
+    return _Buy(BUY_NONE, "買い合図なし", "このツールからの購入の合図はありません。", "",
+                (_no_signal_reason(result), _ready_line(result.next_state)))
 
 
 def _plain_why(rule):
@@ -472,10 +499,8 @@ def _day_detail(result):
     if result.gap:
         lines.append("・前日までの記録が途切れたため、合図の準備を不明、連続を0日にしました（F&Gが0という意味ではありません）")
     if result.soxl_close is not None:
-        lines.append("・P20の原価目安 b*=%s（SOXL終値 %s÷1.2、終値は表示だけ丸めています）。売却の推奨・指値ではありません。"
-                     "保有を入力していないので、本人のP20は判定していません"
+        lines.append("・P20の原価目安 b*=%s（SOXL終値 %s÷1.2、終値は表示だけ丸めています）。本人の判定は上の『売りのサイン』の行です"
                      % (bstar(result.soxl_close, meta.get("soxl_close_definition")), _cents(result.soxl_close)))
-        lines.append("・b*と原価の差が0.01未満の境界付近は、表示だけで断定せず n×D終値÷B−1≧0.20 を直接確認してください")
     else:
         lines.append("・P20の原価目安 b*：SOXL D終値が入力にないため表示しません")
     pending_trend = result.rules["TREND"].status is RuleStatus.PENDING_FG
@@ -483,7 +508,7 @@ def _day_detail(result):
         lines += ["・" + t.strip() for t in _profile_lines(result)[1:]]
     lines.append("・データ検査済み（%s〜%s、入力 %s）" % (meta.get("first_date"), meta.get("last_date"), "/".join(
         m["sha256"][:12] for m in (meta.get("input_manifest") or [])) or "なし"))
-    lines.append("・株数・金額・売却の推奨・注文方式は出しません")
+    lines.append("・株数・金額・注文方式・指値は出しません")
     return tuple(lines)
 
 
@@ -510,8 +535,10 @@ def plain_notice(result):
         conclusion, body, detail = _error_parts(result)
         head = "【SOXL %s】%s" % (label, conclusion) if label else "【SOXL】" + conclusion
         return PlainNotice(head, body, (), detail)
-    conclusion, body = _day_parts(result)
-    return PlainNotice("【SOXL %sの判定】%s" % (label, conclusion), tuple(body), (), _day_detail(result))
+    buy = _day_parts(result)
+    body = (_today(buy.today, buy.tail),) + tuple(buy.rest)
+    return PlainNotice("【SOXL %sの判定】%s" % (label, buy.conclusion), body, (), _day_detail(result), label,
+                       buy.conclusion, buy.today, buy.tail, buy.kind)
 
 
 def render_message(result):

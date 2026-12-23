@@ -21,6 +21,7 @@ from v2_history_publish import publish_genesis
 from v2_inputs import MarketPin, PREHISTORY_START, SYMBOLS, build_sessions, guarded_store, load_inputs
 from v2_notify import (DAMAGED, ERROR, HALT, KINDS, MORNING, NONE, SENT, SKIPPED_CLAIMED, SKIPPED_JUDGMENT_EXISTS, morning_job,
                        outbox_status, resend)
+from v2_position import read_position
 
 from . import check
 from .web import DiscordSender, DrySender, make_fetch, real_urlopen
@@ -103,11 +104,15 @@ def cmd_morning(s, rec):
     except CoreError as error:                  # input_args_invalid / input_calendar_ended: still one notice (ERROR)
         raised = error
     t1 = time.monotonic()
+    position, sell_log = None, []
+    commit = None if inputs is None else inputs.provenance.get("ledger_commit")
+    if commit:                                  # the reports of the holder, from the same commit as the F&G ledger
+        position = read_position(s.git, commit, s.now)
     if inputs is None:
-        job = morning_job(s.store, s.outbox, s.sender, s.now, None, None, [])
+        job = morning_job(s.store, s.outbox, s.sender, s.now, None, None, [], sell_log=sell_log)
     else:
         job = morning_job(guarded_store(s.store, inputs.failure), s.outbox, s.sender, s.now, inputs.series,
-                          inputs.sessions, inputs.raw_observations)
+                          inputs.sessions, inputs.raw_observations, position=position, sell_log=sell_log)
     t2 = time.monotonic()
     if raised is not None:
         rec.add("inputs_raised", "%s（%s）" % (getattr(raised, "code", None), getattr(raised, "field", None)))
@@ -124,6 +129,10 @@ def cmd_morning(s, rec):
     rec.add("send_status", job.send_status)
     rec.add("existing_status", job.existing_status)
     rec.add("code", job.code)
+    if position is not None:                    # words and ids only: never a price
+        rec.add("position.state", position.state)
+        rec.add("position.record_id", position.record_id or "-")
+    rec.add("sell.status", sell_log[-1] if sell_log else "-")
     if job.report is not None:
         rec.add("consumed", " ".join(d.d for d in job.report.consumed) or "-")
         rec.add("history_digest", (job.report.history_digest or "-")[:12])

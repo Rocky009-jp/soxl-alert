@@ -33,10 +33,14 @@ def _plain_ok(plain):
     def line(text):
         return type(text) is str and 0 < len(text) and text.isprintable() and text == text.strip() \
             and len(text.splitlines()) == 1
+    def value(text):
+        return text is None or line(text)
     return (type(plain) is PlainNotice and line(plain.heading)
             and all(type(part) is tuple and part and all(line(t) for t in part)
                     for part in (plain.body, plain.detail))
-            and type(plain.notes) is tuple and all(line(t) for t in plain.notes))
+            and type(plain.notes) is tuple and all(line(t) for t in plain.notes)
+            and all(value(t) for t in (plain.label, plain.conclusion, plain.today_text, plain.buy_kind))
+            and type(plain.today_tail) is str and (plain.today_tail == "" or line(plain.today_tail)))
 
 
 class RunError(CoreError):
@@ -88,24 +92,30 @@ class RunReport(_Immutable):
     of the last history that was read or saved. headline: the ratio part of the notice's first line (a DONE report of a
     day with a signal; otherwise None). It is one line and is made by run_morning from the same judgment as the text.
     plain: the parts of the notice that a person reads (a PlainNotice made by run_morning from the same judgment; run_morning
-    sets it on every DONE report, any other report has None). The notice is made from it, never from the text of `message`."""
+    sets it on every DONE report, any other report has None). The notice is made from it, never from the text of `message`.
+    soxl_close / soxl_close_definition: the SOXL close of D that was judged and what it is (DONE only, None for a day that
+    could not be judged); only carried for the sell part of the notice."""
 
     _NAMES = ("outcome", "exit_code", "target_d", "consumed", "target_status", "message", "code", "field", "rule",
-              "detail", "history_digest", "headline", "plain")
+              "detail", "history_digest", "headline", "plain", "soxl_close", "soxl_close_definition")
     __slots__ = _NAMES
 
     def __init__(self, outcome, target_d, consumed, target_status, message, code=None, field=None, rule=None,
-                 detail=None, history_digest=None, headline=None, plain=None):
+                 detail=None, history_digest=None, headline=None, plain=None, soxl_close=None,
+                 soxl_close_definition=None):
         if outcome not in OUTCOMES:
             raise ValueError("outcome")
         if headline is not None and (outcome != DONE or not _headline_ok(headline)):
             raise ValueError("headline")
         if plain is not None and (outcome != DONE or not _plain_ok(plain)):
             raise ValueError("plain")
+        if outcome != DONE and (soxl_close is not None or soxl_close_definition is not None):
+            raise ValueError("soxl_close")
         values = {"outcome": outcome, "exit_code": EXIT_OK if outcome == DONE else EXIT_NOT_OK,
                   "target_d": target_d, "consumed": tuple(consumed), "target_status": target_status,
                   "message": message, "code": code, "field": field, "rule": rule, "detail": detail,
-                  "history_digest": history_digest, "headline": headline, "plain": plain}
+                  "history_digest": history_digest, "headline": headline, "plain": plain, "soxl_close": soxl_close,
+                  "soxl_close_definition": soxl_close_definition}
         for name in self._NAMES:
             object.__setattr__(self, name, values[name])
 

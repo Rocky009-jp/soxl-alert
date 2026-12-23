@@ -1,7 +1,7 @@
 """The morning job and the manual resend: one send at most per key, through an injected sender, recorded in the outbox.
 
 morning_job: arguments -> the target date D (the same rule as S4-A: the last session with close_at <= now) -> run_morning
--> one notice (MORNING for DONE, HALT for STALE / STOPPED, ERROR for a RunError, another CoreError or a program error) ->
+-> (a DONE report and a given position) the sell judgment of D, for the text only -> one notice (MORNING for DONE, HALT for STALE / STOPPED, ERROR for a RunError, another CoreError or a program error) ->
 the right to send (a HALT or ERROR notice is not made when a MORNING claim of the same D exists, in any state) ->
 claim -> sender.send(text) once -> result. Only the answer "SENT" is SENT and "NOT_STARTED" NOT_SENT; every other answer
 and every exception of the sender is UNKNOWN. Nothing is sent twice and nothing is retried. A program error (an
@@ -12,7 +12,8 @@ import datetime
 
 from v2_core.errors import CoreError
 from v2_core.sessions import SessionList
-from v2_daily_run import RunError, run_morning
+from v2_daily_run import DONE, RunError, run_morning
+from v2_position import judge_sell, not_judged
 
 from .compose import compose_error_notice, compose_notice
 from .outbox import LocalOutbox
@@ -91,9 +92,28 @@ def _take_and_send(outbox, sender, notice, now, resend_request_id=None, resend_o
     return (send_status if recorded else RESULT_NOT_RECORDED), send_status, None
 
 
-def morning_job(store, outbox, sender, now, series, sessions, raw_observations):
+def _sell_notice(report, sessions, now, position):
+    """(notice, sell state) of a DONE report. The sale never changes what else happens: any error of the judgment or of
+    the text of the sell part makes it "not judged" once, and then leaves it out."""
+    try:
+        sell = judge_sell(report.target_d, report.soxl_close, report.soxl_close_definition, position)
+        if report.plain.buy_kind is None:            # a day that could not be judged: no sale either
+            sell = not_judged()
+        return compose_notice(report, sessions, now, sell), sell.state
+    except Exception:
+        pass
+    try:
+        sell = not_judged("error")
+        return compose_notice(report, sessions, now, sell), sell.state
+    except Exception:
+        return compose_notice(report, sessions, now), not_judged().state
+
+
+def morning_job(store, outbox, sender, now, series, sessions, raw_observations, position=None, sell_log=None):
     """One morning: run, one notice, at most one send. Returns a JobReport; raises NotifyError for a wrong argument
-    (before anything is touched) and, after the notice, the original exception of a program error."""
+    (before anything is touched) and, after the notice, the original exception of a program error. position: what
+    v2_position.read_position returned (None: no sell part). sell_log: a list that gets the state of the sell part for the
+    record of the run; it decides nothing."""
     _check_now(now)
     _check_parts(outbox, sender)
     target_d = _target_d(sessions, now)
@@ -104,10 +124,18 @@ def morning_job(store, outbox, sender, now, series, sessions, raw_observations):
         error = (code_text(getattr(e, "code", None)) or UNKNOWN_ERROR, None if isinstance(e, RunError) else type(e).__name__)
     except Exception as e:                      # a program error: notify without its text, then raise it again
         error, program_error = (UNEXPECTED_ERROR, type(e).__name__), e
-    if report is not None:
+    sell_state = None
+    if report is not None and report.outcome == DONE and position is not None:
+        notice, sell_state = _sell_notice(report, sessions, now, position)
+    elif report is not None:
         notice = compose_notice(report, sessions, now)
     else:
         notice = compose_error_notice(target_d or _utc_date(now), error[0], error[1], d_is_target=target_d is not None)
+    if sell_log is not None:
+        if sell_state is None and (report is None or report.outcome != DONE):
+            sell_state = not_judged().state
+        if sell_state is not None:
+            sell_log.append(sell_state)
     # a HALT or ERROR notice is not made when a MORNING claim of the same D exists, in any state (DAMAGED included)
     judgment_known = notice.kind in (HALT, ERROR)      # S4-E (S4-B review P-01): the fallback key checks its date too
     judgment = outbox.status(notice.d, MORNING).status if judgment_known else NONE
