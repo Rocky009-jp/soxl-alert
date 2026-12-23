@@ -141,3 +141,11 @@
 - 共有フォルダに写し：`/mnt/project-files/reviews/V2_SELL_SIGNAL_IMPL_REVIEW_20261223.md`。
 - 外部：なし（Actions・Discord・非公開リポジトリ・秘密・設定に触れていない）。
 - リモート参照：開始時 150 行、記録 02b9200 の push の後 151 行。増えたのは `refs/heads/docs/v2-sell-signal-impl-review-20261223` の1行だけで、ほかの 150 行は同じ（`refs_start_count.txt`・`refs_after_count.txt`）。
+
+## 8. 受領の記録
+
+- 受領：Rocky さん（2026-12-23T14:38:29Z、判断カード「売りのサインの実装を、レビューの推奨どおり受領しますか」で「このまま受領する」）。
+- **受領版＝次段階の範囲試験の END＝`aaad13e307e2483d0ca9dbfd883f5bcdf9212fa1`**（`feat/v2-sell-signal-20261223`。コード・試験は試験対象 `adc8c7d` と同じ）。受領の時点でブランチの先頭は aaad13e のまま（`git ls-remote` で確認）。
+- 提案 P-01〜P-05 は入れずに受領。P-01・P-02・P-04 は次にコードに触るとき、P-05 は手順書、P-03（道具 `add_position.py`、リポジトリの外）は設計 §8 の最初の報告を書く前に運用の側で扱う。
+- この受領は本番の切替の承認ではない。本番の `V2_CODE_SHA` は `7f0a509` のまま、`position.csv` は未作成。設計 §8 の手順（最初の報告 → `position.csv` → `V2_CODE_SHA` の切替 → 手動の dry → 次の朝の確認）は、各段階の直前に Rocky さんの承認をもらう。
+- P20 で売るかどうか（P20 と NO_SELL の優劣）は研究上まだ決めておらず、この受領はその決めではない（設計 §1.1）。
