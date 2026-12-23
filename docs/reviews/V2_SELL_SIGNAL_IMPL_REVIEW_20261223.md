@@ -140,4 +140,4 @@
 - 追加：この文書と資料（`docs/reviews/v2_sell_signal_impl_review_20261223/`）だけ。ブランチ `docs/v2-sell-signal-impl-review-20261223`（`4ff16f5` から）。コード・試験・設計・結果文書・ほかのブランチは変えていない。PR なし。
 - 共有フォルダに写し：`/mnt/project-files/reviews/V2_SELL_SIGNAL_IMPL_REVIEW_20261223.md`。
 - 外部：なし（Actions・Discord・非公開リポジトリ・秘密・設定に触れていない）。
-- リモート参照：開始時 150 行。この記録の push の後は 151 行になる見込みで、増えるのはこのレビューのブランチの1行だけ（push の後に数えて `refs_after_count.txt` に置く）。
+- リモート参照：開始時 150 行、記録 02b9200 の push の後 151 行。増えたのは `refs/heads/docs/v2-sell-signal-impl-review-20261223` の1行だけで、ほかの 150 行は同じ（`refs_start_count.txt`・`refs_after_count.txt`）。
