@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "v2_scope_chain"))
 import sc_helpers as C  # noqa: E402  (read-only Git helpers of the range tests)
 
 START = "d706083391261e9ffd18afa64732bbc8c545ca15"
-END = None          # not accepted yet; the next stage replaces None with the accepted final commit
+END = "7f0a50969b6db396e2d7e3d7b54f0375c863c14a"   # accepted (receipt 60424b2); frozen when the sell signal began
 REV = END or "HEAD"
 
 PACKAGE = "v2_record/"
