@@ -13,7 +13,10 @@ S = H.S
 RUNTIME = tuple("v2_notify/%s.py" % n for n in ("__init__", "compose", "job", "outbox", "values"))
 STANDARD = {"datetime", "hashlib", "json", "os", "secrets", "stat"}
 ALLOWED_FROM = {
-    "v2_core.display": {"SEPARATOR", "TODAY_MARK", "code_reason_line", "date_label"},
+    "v2_core.display": {"BUY_NONE", "BUY_NO_FG_NONE", "BUY_NO_FG_TABLE", "BUY_REFERENCE", "BUY_SIGNAL", "BUY_TREND",
+                        "SEPARATOR", "TODAY_MARK", "code_reason_line", "date_label"},
+    "v2_position": {"BOUNDARY", "FLAT", "MET", "MULTIPLE", "NONE", "NOT_JUDGED", "NOT_MET", "UNREADABLE", "SellResult",
+                    "judge_sell", "not_judged"},
     "v2_core.errors": {"CoreError"},
     "v2_core.sessions": {"SessionList"},
     "v2_persistence.local.fsops": {"FileOps"},

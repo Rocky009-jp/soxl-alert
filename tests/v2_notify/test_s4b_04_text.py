@@ -218,7 +218,7 @@ class Body(H.Case):
         with self.assertRaises(ZeroDivisionError):
             self.job(H.now_at(D[2]), series=H.RaisingSeries(ZeroDivisionError("x")))
         self.assertNotIn(ref.message.splitlines()[0], self.last_text())
-        self.assertEqual(len(self.last_text().splitlines()), 8)             # heading, today, reason, line, 4 lines of the detail
+        self.assertEqual(len(self.last_text().splitlines()), 9)             # heading, today, reason, line, 5 lines of the detail
 
     def test_compose_checks_its_arguments(self):
         S.decide(self.w, [1, 2, 3])

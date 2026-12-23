@@ -12,6 +12,13 @@ from v2_core.fixture import load_research_fixture
 D, I = H.D, H.I
 DAYS = H.days("2026-07-21", "2026-07-28")[:5]
 FINGERPRINT = re.compile("、入力 [0-9a-f/]+")
+# the entry reads position.csv (none here), the direct run has no sell part: these lines are all that differs
+NO_REPORT = ("売りのサイン：平均単価の報告が無いため判定していません", "・売りのサイン（P20）：平均単価の報告がありません",
+             "買ったら、次の朝までに新しい平均単価を報告してください。")
+
+
+def without_sale(text):
+    return "\n".join(t for t in text.split("\n") if t not in NO_REPORT)
 
 
 class FiveDryMornings(H.D.Case):
@@ -46,7 +53,8 @@ class FiveDryMornings(H.D.Case):
             series, _fg = load_research_fixture(D.DATA_DIR, through=day)
             reference = D.plain_run(direct.clone, direct_sender, now, series, I.build_sessions(now, day), D.ledger_rows(direct.ledger))
             self.assertEqual((reference.run_outcome, reference.kind, reference.delivery), ("DONE", "morning", "SENT"))
-            self.assertEqual(FINGERPRINT.sub("", block), FINGERPRINT.sub("", direct_sender.texts[-1]), day)
+            self.assertIn(NO_REPORT[0], block.split("\n"), day)
+            self.assertEqual(FINGERPRINT.sub("", without_sale(block)), FINGERPRINT.sub("", direct_sender.texts[-1]), day)
             self.assertNotEqual(block, direct_sender.texts[-1])
         self.assertEqual(net.posts(), [])
         self.assertEqual([r["kind"] for r in net.requests], ["chart"] * (4 * 5))

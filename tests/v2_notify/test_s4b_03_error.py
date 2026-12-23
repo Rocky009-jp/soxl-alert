@@ -56,7 +56,8 @@ class ErrorNotice(H.Case):
             "詳細（記録用） 対象D=%s" % D[2],
             "・理由コード: unexpected_error",
             "・例外の型: ZeroDivisionError",
-            "・今朝は結果を出していません。条件未達ではありません。"]))
+            "・今朝は結果を出していません。条件未達ではありません。",
+            "・売りのサイン：今朝は判定していません"]))
         stored = [H.bread(self.oroot, n).decode("utf-8") for n in H.names(self.oroot)]
         self.assertEqual(len(stored), 2)
         for forbidden in ("boom", "/secret", "path", "https", "token", "hunter2", self.oroot, self.hroot):

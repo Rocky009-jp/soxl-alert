@@ -321,7 +321,8 @@ class NotJudged(unittest.TestCase):
             self.assertEqual(lines[4:], ["詳細（記録用） 対象D=2026-01-09", "・理由コード: run_session_unconfirmed（sessions）",
                                          "・対象のセッション: 2026-01-12", "・この実行で保存した日: なし",
                                          "・今朝は結果を出していません。条件未達ではありません。前日の値や古い日付で補ってもいません。",
-                                         "・市場状態は、保存した日までです。それより後の日は処理していません。"])
+                                         "・市場状態は、保存した日までです。それより後の日は処理していません。",
+                                          "・売りのサイン：今朝は判定していません"])
 
     def test_an_unknown_code_is_shown_as_the_code(self):
         report = A.RunReport(A.STOPPED, R.D, (), None, "x", code="some_new_code")
@@ -333,7 +334,8 @@ class NotJudged(unittest.TestCase):
         self.assertEqual(with_target[0], "【SOXL 1/9(金)】" + NOT_DECIDED)
         self.assertEqual(with_target[2], "理由：想定外のエラーが起きました。前日の値や古い日付で補っていません。")
         self.assertEqual(with_target[4:], ["詳細（記録用） 対象D=2026-01-09", "・理由コード: unexpected_error",
-                                           "・例外の型: ZeroDivisionError", "・今朝は結果を出していません。条件未達ではありません。"])
+                                           "・例外の型: ZeroDivisionError", "・今朝は結果を出していません。条件未達ではありません。",
+                                           "・売りのサイン：今朝は判定していません"])
         without = N.compose_error_notice("2026-01-10", "run_no_closed_session", None, d_is_target=False).text.split("\n")
         self.assertEqual(without[0], "【SOXL】" + NOT_DECIDED)             # no target day: no date in the heading
         self.assertEqual(without[4], "詳細（記録用） 日付（UTC）=2026-01-10")
@@ -362,7 +364,7 @@ class Forbidden(unittest.TestCase):
             for phrase in FORBIDDEN_ASSERTIONS:
                 self.assertNotIn(phrase, text, (name, phrase))
             if name not in ("data_error", "conflict"):                    # a day that was not judged says no such thing
-                self.assertIn("株数・金額・売却の推奨・注文方式は出しません", text, name)
+                self.assertIn("株数・金額・注文方式・指値は出しません", text, name)
 
     def test_no_internal_word_above_the_separator(self):
         for name, text in self.texts().items():
@@ -453,7 +455,7 @@ class Detail(unittest.TestCase):
         self.assertTrue(below(text)[2].startswith("・極端恐怖：不成立（"))
         self.assertTrue(below(text)[3].startswith("・合図の準備（Dの判定に使った値）：できている（確認済み）、F&G 30以上の連続："))
         self.assertTrue(below(text)[4].startswith("・P20の原価目安 b*=40.00（SOXL終値 48.00÷1.2"))
-        self.assertEqual(below(text)[-1], "・株数・金額・売却の推奨・注文方式は出しません")
+        self.assertEqual(below(text)[-1], "・株数・金額・注文方式・指値は出しません")
 
     def test_the_time_of_the_record_is_in_japan_time(self):
         # 2026-12-14T21:29:00+00:00 is 06:29 of the 15th in Japan; 2026-11-19T21:26:00+00:00 is 06:26 of the 20th
@@ -464,7 +466,7 @@ class Detail(unittest.TestCase):
         # 30.709999084472656 / 1.2 = 25.5916...: 25.59; 45.29999923706055 / 1.2 = 37.7499...: 37.74 (while 45.30 / 1.2 = 37.75)
         self.assertIn("b*=25.59（SOXL終値 30.71÷1.2、終値は表示だけ丸めています）", notice_of(*REAL["dec14"]))
         self.assertIn("b*=37.74（SOXL終値 45.30÷1.2、終値は表示だけ丸めています）", notice_of(*REAL["nov19"]))
-        self.assertIn("・b*と原価の差が0.01未満の境界付近は、", notice_of(*REAL["dec14"]))
+        self.assertNotIn("b*と原価の差が0.01未満の境界付近は、", notice_of(*REAL["dec14"]))
 
     def test_without_the_close_there_is_no_b_star(self):
         text = notice_of(RESULTS["no_close"])

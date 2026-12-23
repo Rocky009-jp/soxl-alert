@@ -38,9 +38,9 @@ class Once(H.D.Case):
             seen["load"] = (now, git, clock)
             return real_load(git, fetch, now, refs, clock)
 
-        def job(store, outbox, sender, now, series, sessions, rows):
+        def job(store, outbox, sender, now, series, sessions, rows, **kw):
             seen["job"] = (now, outbox, sender)
-            return real_job(store, outbox, sender, now, series, sessions, rows)
+            return real_job(store, outbox, sender, now, series, sessions, rows, **kw)
         now = H.aware(DAYS[0])
         with mock.patch.object(ENTRY, "load_inputs", load), mock.patch.object(ENTRY, "morning_job", job):
             result = work.run(net, ["morning", "--mode", "dry"], now, clock_step=11)
@@ -77,9 +77,9 @@ class Once(H.D.Case):
             seen["load_git"] = g
             return real_load(g, *rest)
 
-        def job(store_, outbox_, *rest):
+        def job(store_, outbox_, *rest, **kw):
             seen["job_outbox"] = outbox_
-            return real_job(store_, outbox_, *rest)
+            return real_job(store_, outbox_, *rest, **kw)
 
         def status(outbox_, d):
             seen["status_outbox"] = outbox_
@@ -169,9 +169,9 @@ class ScratchDirectory(H.D.Case):
         mid = []
         real = ENTRY.morning_job
 
-        def job(store, outbox, *rest):
+        def job(store, outbox, *rest, **kw):
             mid.append(sorted(n for n in os.listdir(self.root) if n.startswith("v2run_")))
-            return real(store, outbox, *rest)
+            return real(store, outbox, *rest, **kw)
         with mock.patch.object(ENTRY, "morning_job", job):
             self.assertEqual(work.morning(net, "dry", DAYS[0]).code, 0)
         self.assertEqual(len(mid[0]), 1)
